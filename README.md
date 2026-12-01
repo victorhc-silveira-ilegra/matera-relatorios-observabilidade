@@ -1,15 +1,15 @@
 # Relatórios de Observabilidade (Flagship DTW / Revolut MIP)
 
-[![CI](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/actions/workflows/ci.yml/badge.svg)](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/victorhc-silveira-ilegra/matera-relatorios-observabilidade?display_name=tag&sort=semver)](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/releases)
-[![Python](https://img.shields.io/badge/python-3.13%2B-blue?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](pyproject.toml)
-[![Ruff](https://img.shields.io/badge/linter-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
-[![mypy](https://img.shields.io/badge/mypy-strict-blue)](https://mypy-lang.org/)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
-[![Semantic Release](https://img.shields.io/badge/release-semantic--release-e10079?logo=semantic-release&logoColor=white)](https://semantic-release.gitbook.io/)
-[![Architecture](https://img.shields.io/badge/architecture-hexagonal%20%2F%20DDD-0A66C2)](docs/arquitetura.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/victorhc-silveira-ilegra/matera-relatorios-observabilidade/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/victorhc-silveira-ilegra/matera-relatorios-observabilidade?display_name=tag&sort=semver&style=for-the-badge)](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/releases)
+[![Python](https://img.shields.io/badge/python-3.13%2B-blue?logo=python&logoColor=white&style=for-the-badge)](https://www.python.org/downloads/)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=for-the-badge)](pyproject.toml)
+[![Ruff](https://img.shields.io/badge/linter-ruff-D7FF64?logo=ruff&logoColor=black&style=for-the-badge)](https://docs.astral.sh/ruff/)
+[![mypy](https://img.shields.io/badge/mypy-strict-blue?style=for-the-badge)](https://mypy-lang.org/)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&style=for-the-badge)](https://pre-commit.com/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow?logo=conventionalcommits&logoColor=white&style=for-the-badge)](https://www.conventionalcommits.org/)
+[![Semantic Release](https://img.shields.io/badge/release-semantic--release-e10079?logo=semantic-release&logoColor=white&style=for-the-badge)](https://semantic-release.gitbook.io/)
+[![Architecture](https://img.shields.io/badge/architecture-hexagonal%20%2F%20DDD-0A66C2?style=for-the-badge)](docs/arquitetura.md)
 
 Sistema determinístico e automatizado para coleta de telemetria, consolidação analítica e geração de relatórios diários de observabilidade e saúde de infraestrutura para os clientes **Flagship (DTW)** e **Revolut (MIP)**.
 
