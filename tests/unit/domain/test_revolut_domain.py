@@ -118,7 +118,7 @@ def test_format_revolut_report_warning_and_critical() -> None:
         next_analysis_label="12/11/2026 às 13:30h",
     )
     rendered_crit = format_revolut_report(crit_data)
-    assert "Ambiente em atenção 🟡 (Ocorrências críticas identificadas no período)." in rendered_crit
+    assert "Ambiente em alerta 🔴 (Ocorrências críticas identificadas no período)." in rendered_crit
     assert "Identificados 2 serviço(s) com erros nos logs e latência fora do limite crítico." in rendered_crit
     assert "spi-main - 250.0 🔴" in rendered_crit
     assert "spi-dispute - 120.0 🔴" in rendered_crit
@@ -143,7 +143,7 @@ def test_format_revolut_report_warning_and_critical() -> None:
         next_analysis_label="próximo dia útil às 10:30h",
     )
     rendered_rec_crit = format_revolut_report(recebedor_crit_data)
-    assert "Ambiente em atenção 🟡 (Ocorrências críticas identificadas no período)." in rendered_rec_crit
+    assert "Ambiente em alerta 🔴 (Ocorrências críticas identificadas no período)." in rendered_rec_crit
     assert "Ocorrência crítica identificada no período (sem erros nos logs)." in rendered_rec_crit
     assert "1.400s 🔴" in rendered_rec_crit
     assert "2.468s 🔴" in rendered_rec_crit
@@ -186,8 +186,39 @@ def test_format_revolut_report_warning_and_critical() -> None:
     assert "⚠️ **Avisos de Coleta**" in rendered_r5
     assert "• Não foi possível gerar dashboard de Logs SPI no cliente Revolut por timeout." in rendered_r5
     assert "• **spi-main-abc:** 3 restarts 🔴" in rendered_r5
-    assert "• **spi-msg-xyz:** 1 restarts 🟡" in rendered_r5
+    assert "• **spi-msg-xyz:** 1 restarts 🟢" in rendered_r5
     assert "• **spi-main:** 85 🔴" in rendered_r5
-    assert "• **spi-qrcodes1:** 5 🟡" in rendered_r5
+    assert "• **spi-qrcodes1:** 5 🟢" in rendered_r5
     assert "08:30h - 10:30h  🔴         2                   Não" in rendered_r5
     assert "• **08:30h - 10:30h:** spi-main-abc restarts: 3 🔴 | spi-main 5XX: 85 🔴" in rendered_r5
+
+    minor_noise_data = RevolutReportData(
+        date_full="03/12/2026",
+        period_label="10:30h - 13:30h",
+        current_window_label="10:30–13:30",
+        pagador_latency=RevolutLatency(p50_seconds=0.31, p95_seconds=0.66),
+        recebedor_latency=RevolutLatency(p50_seconds=0.98, p95_seconds=1.68),
+        services_without_errors=[RevolutServiceError("spi-main", 22.37)],
+        restarts=[RevolutPodRestart("spi-msg-xyz", 1.0)],
+        http_5xx_errors=[RevolutHttpError("spi-auto-pix-messenger", 1)],
+        next_analysis_label="03/12/2026 às 16:30h",
+    )
+    rendered_minor = format_revolut_report(minor_noise_data)
+    assert "Ambiente estável ✅" in rendered_minor
+    assert "• **spi-auto-pix-messenger:** 1 🟢" in rendered_minor
+
+    mid_warn_data = RevolutReportData(
+        date_full="03/12/2026",
+        period_label="10:30h - 13:30h",
+        current_window_label="10:30–13:30",
+        pagador_latency=RevolutLatency(p50_seconds=0.31, p95_seconds=0.66),
+        recebedor_latency=RevolutLatency(p50_seconds=0.98, p95_seconds=1.68),
+        services_without_errors=[RevolutServiceError("spi-main", 22.37)],
+        restarts=[RevolutPodRestart("spi-msg-xyz", 2.0)],
+        http_5xx_errors=[RevolutHttpError("spi-auto-pix-messenger", 15)],
+        next_analysis_label="03/12/2026 às 16:30h",
+    )
+    rendered_mid = format_revolut_report(mid_warn_data)
+    assert "Ambiente em atenção 🟡" in rendered_mid
+    assert "• **spi-msg-xyz:** 2 restarts 🟡" in rendered_mid
+    assert "• **spi-auto-pix-messenger:** 15 🟡" in rendered_mid

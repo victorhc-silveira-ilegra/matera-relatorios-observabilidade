@@ -11,7 +11,9 @@ from app.domain.revolut.models import (
 )
 from app.domain.time_window import DAILY_WINDOWS, WINDOW_ORDER
 
+HTTP_5XX_WARNING_THRESHOLD = 10
 HTTP_5XX_CRITICAL_THRESHOLD = 80
+RESTART_WARNING_THRESHOLD = 2.0
 RESTART_CRITICAL_THRESHOLD = 3.0
 
 
@@ -45,6 +47,14 @@ def fmt_log_val(val: float) -> str:
     if val >= 100:
         return f"{val:.1f}"
     return f"{val:.2f}".rstrip("0").rstrip(".")
+
+
+def threshold_badge(value: float, warning: float, critical: float) -> str:
+    if value >= critical:
+        return "🔴"
+    if value >= warning:
+        return "🟡"
+    return "🟢"
 
 
 def latency_badge(seconds: float | None, threshold: LatencyThreshold) -> str:
@@ -104,14 +114,16 @@ def evaluate_revolut_status(
     )
 
     if critical_latency_details or critical_restart_details or critical_5xx_details:
-        status_line = "Ambiente em atenção 🟡 (Ocorrências críticas identificadas no período)."
+        status_line = "Ambiente em alerta 🔴 (Ocorrências críticas identificadas no período)."
         if err_count > 0:
             eventos_line = f"Identificados {err_count} serviço(s) com erros nos logs e latência fora do limite crítico."
         else:
             eventos_line = "Ocorrência crítica identificada no período (sem erros nos logs)."
         return RevolutStatusEvaluation(status_line, eventos_line, "🔴", critical_events, critical_details)
 
-    if err_count > 0 or not all_latencies_ok or has_ticket or restarts or http_5xx_errors:
+    warning_restarts = any(r.restarts >= RESTART_WARNING_THRESHOLD for r in restarts)
+    warning_5xx = any(e.count >= HTTP_5XX_WARNING_THRESHOLD for e in http_5xx_errors)
+    if err_count > 0 or not all_latencies_ok or has_ticket or warning_restarts or warning_5xx:
         if err_count > 0:
             status_line = "Ambiente em atenção 🟡 (Ocorrências nos logs identificadas no período em acompanhamento)."
             eventos_line = f"Identificados {err_count} serviço(s) com erros nos logs em acompanhamento contínuo."
@@ -145,11 +157,7 @@ def format_revolut_report(data: RevolutReportData) -> str:
     err_count = len(data.services_with_errors)
     ok_count = len(data.services_without_errors)
 
-    has_ticket = data.chamados.strip().lower().rstrip(".") not in {
-        "sem ocorrências",
-        "sem ocorrencias",
-        "",
-    }
+    has_ticket = data.chamados.strip().lower().rstrip(".") not in {"sem ocorrências", "sem ocorrencias", ""}
     evaluation = evaluate_revolut_status(
         pagador_latency=data.pagador_latency,
         recebedor_latency=data.recebedor_latency,
@@ -164,7 +172,7 @@ def format_revolut_report(data: RevolutReportData) -> str:
     restart_lines: list[str] = (
         [
             f"• **{r.pod}:** {int(round(r.restarts))} restarts "
-            f"{'🔴' if r.restarts >= RESTART_CRITICAL_THRESHOLD else '🟡'}"
+            f"{threshold_badge(r.restarts, RESTART_WARNING_THRESHOLD, RESTART_CRITICAL_THRESHOLD)}"
             for r in data.restarts
         ]
         if data.restarts
@@ -172,7 +180,8 @@ def format_revolut_report(data: RevolutReportData) -> str:
     )
     http_5xx_lines: list[str] = (
         [
-            f"• **{e.service}:** {fmt_int_br(e.count)} {'🔴' if e.count >= HTTP_5XX_CRITICAL_THRESHOLD else '🟡'}"
+            f"• **{e.service}:** {fmt_int_br(e.count)} "
+            f"{threshold_badge(e.count, HTTP_5XX_WARNING_THRESHOLD, HTTP_5XX_CRITICAL_THRESHOLD)}"
             for e in data.http_5xx_errors
         ]
         if data.http_5xx_errors
