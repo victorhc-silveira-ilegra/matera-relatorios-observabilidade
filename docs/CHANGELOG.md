@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.1](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/compare/v1.4.0...v1.4.1) (2026-12-03)
+
+### Correções de Bugs
+
+* **revolut:** ajusta limiares de atencao e alerta para 5xx e restarts ([955888c](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/commit/955888c675f8771b626adfd6f9871ddadedf6e2a))
+
+### Documentação
+
+* **docs:** atualiza badges do readme para o estilo for-the-badge ([01127ea](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/commit/01127ea22717685fa4797b88f6d83c98c4822a7e))
+
 ## [1.4.0](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/compare/v1.3.1...v1.4.0) (2026-11-25)
 
 ### Novas Funcionalidades
