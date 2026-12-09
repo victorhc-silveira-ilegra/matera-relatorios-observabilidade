@@ -18,7 +18,6 @@ RDS_SUSTAINED_POINTS = 3
 PRD_ERROR_WARNING_PCT = 5.0
 PRD_ERROR_CRITICAL_PCT = 20.0
 PRD_WARN_WARNING_PCT = 20.0
-ROUTING_ERROR_WARNING_THRESHOLD = 10
 API_HITS_WARNING_THRESHOLD = 10
 SAGA_WARNING_THRESHOLD = 2000
 SAGA_CRITICAL_THRESHOLD = 10000
@@ -82,9 +81,6 @@ def evaluate_prd_status(data: FlagshipReportData) -> EnvironmentStatus:
 
     if warn_pct >= PRD_WARN_WARNING_PCT:
         warning_reasons.append(f"WARN elevado ({warn_pct:.2f}%)")
-
-    if prd.routing_errors_by_window and prd.routing_errors_by_window[-1].count >= ROUTING_ERROR_WARNING_THRESHOLD:
-        warning_reasons.append("Erros recorrentes em cc-integration-event-routing-entry-producer")
 
     if prd.api_hits_by_window and prd.api_hits_by_window[-1].count >= API_HITS_WARNING_THRESHOLD:
         warning_reasons.append("API Hits recorrentes de erro em dtw-transaction-api")

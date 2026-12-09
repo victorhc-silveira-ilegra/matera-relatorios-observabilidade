@@ -47,6 +47,16 @@ def test_healthy_environments_are_stable() -> None:
     assert hml_st.level is HealthLevel.STABLE
 
 
+def test_prd_producer_errors_alone_keep_environment_stable() -> None:
+    data = _healthy_report()
+    data.prd.routing_errors_by_window = [
+        WindowCount("08:30–10:30", 2),
+        WindowCount("10:30–13:30", 0),
+        WindowCount("13:30–16:30", 36),
+    ]
+    assert evaluate_prd_status(data).level is HealthLevel.STABLE
+
+
 def test_prd_warning_branches() -> None:
     d0 = _healthy_report()
     d0.prd.lags = [KafkaLag("topic-a", "grp-a", 19699.0)]
@@ -70,7 +80,6 @@ def test_prd_warning_branches() -> None:
     assert evaluate_prd_status(d5).level is HealthLevel.WARNING
 
     d6 = _healthy_report()
-    d6.prd.routing_errors_by_window = [WindowCount("08:30–10:30", 10)]
     d6.prd.api_hits_by_window = [WindowCount("08:30–10:30", 10)]
     d6.prd.saga_total = 2500
     d6.prd.saga_above_5m = 5

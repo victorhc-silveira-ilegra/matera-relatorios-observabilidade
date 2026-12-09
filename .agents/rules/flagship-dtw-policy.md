@@ -59,13 +59,13 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
   - RDS CPU com pico sustentado (`>= 3` pontos `>= 90%` na janela ou consumo atual `>= 90%`).
 - **🟡 Atencao**:
   - `5% <= ERROR < 20%` ou `WARN >= 20%`.
-  - Erros recorrentes em producer (`routing_errors >= 10`) ou API hits (`api_hits >= 10`).
+  - API hits de erro na janela atual (`api_hits >= 10`).
   - Restarts pontuais (`0 < restarts < 3.0`).
   - SAGA com integracoes acima de 5 min (`1 <= acima_5m < 100`) ou fila acumulada em atencao (`2000 <= total < 10000`).
   - Tabela Polling com volume elevado (`8.500.000 <= PROCESSED < 10.500.000`).
   - RDS CPU com pico pontual (`1 <= pontos < 3`).
   - Chamado ativo informado em `--chamados-prd`.
-- **🟢 Estavel**: Quando nenhum dos criterios acima e atingido (ex.: `SAGA total < 2000`, `acima_5m == 0`, `Polling pendente < 80`, sem picos de CPU). Lag Kafka e Incidentes sao exibidos com seus badges individuais na secao `Outras Metricas` apenas como indicadores informativos, sem degradar o status geral.
+- **🟢 Estavel**: Quando nenhum dos criterios acima e atingido (ex.: `SAGA total < 2000`, `acima_5m == 0`, `Polling pendente < 80`, sem picos de CPU). Lag Kafka e Incidentes sao exibidos com seus badges individuais na secao `Outras Metricas`. A contagem de erros do producer por janela em `LOGS DE ERRO` tambem e informativa para o status geral.
 
 ### Homologacao (HML)
 - **🔴 Instavel**: Nao aplicavel por metricas automaticas de HML (erros de log, lag e incidentes nao caracterizam instabilidade).
