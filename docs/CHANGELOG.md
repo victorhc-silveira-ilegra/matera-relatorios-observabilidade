@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.2](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/compare/v1.4.1...v1.4.2) (2026-12-09)
+
+### Correções de Bugs
+
+* **flagship:** trata erros do producer como informativos ([a74a06f](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/commit/a74a06f0d507619df0daae9f2a7dfb069c77f0bd))
+
 ## [1.4.1](https://github.com/victorhc-silveira-ilegra/matera-relatorios-observabilidade/compare/v1.4.0...v1.4.1) (2026-12-03)
 
 ### Correções de Bugs
