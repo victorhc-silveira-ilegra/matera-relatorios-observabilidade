@@ -2,6 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.domain.revolut.format_values import (
+    fmt_duration as fmt_duration,
+)
+from app.domain.revolut.format_values import (
+    fmt_int_br as fmt_int_br,
+)
+from app.domain.revolut.format_values import (
+    fmt_log_val as fmt_log_val,
+)
 from app.domain.revolut.models import (
     RevolutHttpError,
     RevolutLatency,
@@ -19,6 +28,8 @@ RESTART_CRITICAL_THRESHOLD = 3.0
 
 @dataclass(frozen=True)
 class LatencyThreshold:
+    """Define os limites de latência usados na classificação Revolut."""
+
     warning_s: float
     critical_s: float
 
@@ -29,27 +40,8 @@ RECEBEDOR_P50_THRESHOLD = LatencyThreshold(warning_s=1.0, critical_s=1.3)
 RECEBEDOR_P95_THRESHOLD = LatencyThreshold(warning_s=2.0, critical_s=2.4)
 
 
-def fmt_duration(seconds: float | None) -> str:
-    if seconds is None:
-        return "No Data"
-    if seconds < 1.0:
-        return f"{seconds * 1000:.2f}ms".replace(".00ms", "ms")
-    return f"{seconds:.3f}s"
-
-
-def fmt_int_br(value: int) -> str:
-    return f"{value:,}".replace(",", ".")
-
-
-def fmt_log_val(val: float) -> str:
-    if abs(val) < 0.005:
-        return "0"
-    if val >= 100:
-        return f"{val:.1f}"
-    return f"{val:.2f}".rstrip("0").rstrip(".")
-
-
 def threshold_badge(value: float, warning: float, critical: float) -> str:
+    """Converte a comparação com o limite em um indicador visual."""
     if value >= critical:
         return "🔴"
     if value >= warning:
@@ -58,6 +50,7 @@ def threshold_badge(value: float, warning: float, critical: float) -> str:
 
 
 def latency_badge(seconds: float | None, threshold: LatencyThreshold) -> str:
+    """Classifica a latência do Revolut pelos limites configurados."""
     if seconds is None:
         return "⚠️"
     if seconds < threshold.warning_s:
@@ -69,6 +62,8 @@ def latency_badge(seconds: float | None, threshold: LatencyThreshold) -> str:
 
 @dataclass(frozen=True)
 class RevolutStatusEvaluation:
+    """Agrupa o estado operacional e os elementos usados para justificá-lo."""
+
     status_line: str
     eventos_line: str
     badge: str
@@ -86,6 +81,7 @@ def evaluate_revolut_status(
     restarts: tuple[RevolutPodRestart, ...] = (),
     http_5xx_errors: tuple[RevolutHttpError, ...] = (),
 ) -> RevolutStatusEvaluation:
+    """Determina o estado Revolut pelas métricas e critérios da janela."""
     pag_p50_badge = latency_badge(pagador_latency.p50_seconds, PAGADOR_P50_THRESHOLD)
     pag_p95_badge = latency_badge(pagador_latency.p95_seconds, PAGADOR_P95_THRESHOLD)
     rec_p50_badge = latency_badge(recebedor_latency.p50_seconds, RECEBEDOR_P50_THRESHOLD)
@@ -143,6 +139,7 @@ def evaluate_revolut_status(
 
 
 def format_revolut_report(data: RevolutReportData) -> str:
+    """Renderiza os dados consolidados na estrutura do relatório Revolut."""
     pag_p50 = data.pagador_latency.p50_seconds
     pag_p95 = data.pagador_latency.p95_seconds
     rec_p50 = data.recebedor_latency.p50_seconds

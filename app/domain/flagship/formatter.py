@@ -21,12 +21,14 @@ from app.domain.flagship.status import (
 
 
 def fmt_int(value: int | None) -> str:
+    """Formata a contagem com separador de milhar usado no relatório."""
     if value is None:
         return "No Data"
     return f"{value:,}".replace(",", ".")
 
 
 def fmt_num(value: float | None) -> str:
+    """Formata a métrica numérica para apresentação no relatório."""
     if value is None:
         return "No Data"
     if abs(value - round(value)) < 0.05:
@@ -35,12 +37,14 @@ def fmt_num(value: float | None) -> str:
 
 
 def inc_badge(val: float | None) -> str:
+    """Representa o estado do incidente com o indicador visual do relatório."""
     if val is None:
         return ""
     return " 🟢" if val < INCIDENT_WARNING_THRESHOLD else " 🟡"
 
 
 def polling_processed_badge(val: int | None) -> str:
+    """Classifica o volume processado pelo polling na janela."""
     if val is None or val < POLLING_PROCESSED_WARNING_THRESHOLD:
         return "🟢"
     if val < POLLING_PROCESSED_CRITICAL_THRESHOLD:
@@ -49,6 +53,7 @@ def polling_processed_badge(val: int | None) -> str:
 
 
 def lag_badge(val: float | None) -> str:
+    """Classifica o atraso Kafka para apresentação no relatório."""
     if val is None:
         return ""
     if val >= LAG_CRITICAL_THRESHOLD:
@@ -59,6 +64,7 @@ def lag_badge(val: float | None) -> str:
 
 
 def fmt_lag_block(lags: list[KafkaLag]) -> list[str]:
+    """Renderiza as medições de atraso Kafka no bloco operacional."""
     relevant = [item for item in lags if item.lag > LAG_IGNORE_THRESHOLD]
     if not relevant:
         return []
@@ -76,6 +82,7 @@ def fmt_lag_block(lags: list[KafkaLag]) -> list[str]:
 
 
 def fmt_restarts_block(title: str, restarts: list[PodRestart]) -> list[str]:
+    """Renderiza o bloco de reinícios por pod."""
     if not restarts:
         return [f"**{title}:** Sem ocorrências"]
     lines = [f"🔄 **{title}**  "]
@@ -86,6 +93,7 @@ def fmt_restarts_block(title: str, restarts: list[PodRestart]) -> list[str]:
 
 
 def format_flagship_report(data: FlagshipReportData) -> str:
+    """Renderiza as métricas e os estados de saúde em um relatório Flagship."""
     sep = "\n\n━━━━━━━━━━━━━━━━━━\n\n"
     sections: list[str] = []
 

@@ -9,6 +9,7 @@ URL_PATTERN = re.compile(r"https?://[^\s\"']+")
 
 
 def sanitize_value(key: str, value: Any) -> Any:
+    """Remove campos sensíveis do valor antes de incluí-lo no diagnóstico."""
     lowered = key.lower()
     if any(token in lowered for token in SENSITIVE_KEYS):
         return "***REDACTED***"
@@ -18,6 +19,7 @@ def sanitize_value(key: str, value: Any) -> Any:
 
 
 def mask_url(url: str) -> str:
+    """Oculta os componentes sensíveis de uma URL antes do registro."""
     parsed = urlparse(url)
     if not parsed.netloc:
         return url

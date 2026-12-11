@@ -20,6 +20,14 @@ No GitHub Actions, Commitlint valida as mensagens em ordem e bloqueia os jobs se
 
 A cobertura Python inclui linhas e desvios. O build gera o wheel em `dist/`. O caminho legado `scripts/quality_gate.py` delega a `scripts/operations/clean_workspace.py`.
 
+## Proteção, documentação e artefatos
+
+O check `CI - Gate obrigatório` exige sucesso explícito de todos os jobs de qualidade para permitir a integração em `main`. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases. A branch principal recebe alterações de código pelo fluxo de PR.
+
+Ruff verifica estilo e formato e Vulture verifica código não usado dentro do escopo Python do projeto. Interrogate exige 100% de docstrings nos símbolos públicos da aplicação e das automações. Testes, nomes privados, métodos especiais e funções locais aninhadas ficam fora do escopo de documentação.
+
+Os builds arquivam seus artefatos e inventários de dependências. Em pushes para `main`, o job de proveniência atesta os artefatos e os SBOMs antes da release.
+
 ## Comandos Operacionais (Makefile)
 
 O `Makefile` expoe alvos diretos para desenvolvedores, esteiras de automacao e operacao diaria:

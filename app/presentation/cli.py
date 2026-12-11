@@ -36,6 +36,7 @@ from app.infrastructure.settings import load_settings
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Valida e converte as opções fornecidas pela linha de comando."""
     parser = argparse.ArgumentParser(
         description="Gera relatorio diario de observabilidade (Flagship DTW ou Revolut MIP)."
     )
@@ -56,6 +57,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Processa a entrada da CLI e sinaliza o resultado pelo código de saída."""
     args = parse_args(argv)
     logger = configure_logging()
     try:

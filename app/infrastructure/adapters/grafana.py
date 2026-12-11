@@ -10,12 +10,14 @@ from app.domain.time_window import TimeWindow
 
 
 def clean_float(val: float | None) -> float | None:
+    """Normaliza um valor retornado pelo Grafana para uso numérico."""
     if val is None or math.isnan(val) or math.isinf(val):
         return None
     return val
 
 
 def extract_scalar_from_frames(frames: list[dict[str, Any]]) -> float | None:
+    """Extrai um valor escalar da estrutura de frames do Grafana."""
     total = 0.0
     found = False
     for frame in frames:
@@ -29,6 +31,7 @@ def extract_scalar_from_frames(frames: list[dict[str, Any]]) -> float | None:
 
 
 def extract_kafka_lags(frames: list[dict[str, Any]]) -> list[KafkaLag]:
+    """Converte séries do Grafana em medições de atraso Kafka."""
     lags_by_key: dict[tuple[str, str], float] = {}
     for frame in frames:
         fields = frame.get("schema", {}).get("fields", [])
@@ -49,6 +52,7 @@ def extract_kafka_lags(frames: list[dict[str, Any]]) -> list[KafkaLag]:
 
 
 def extract_pod_restarts(frames: list[dict[str, Any]]) -> list[PodRestart]:
+    """Converte séries do Grafana em reinícios agrupados por pod."""
     restarts_by_pod: dict[str, float] = {}
     for frame in frames:
         fields = frame.get("schema", {}).get("fields", [])
@@ -67,6 +71,8 @@ def extract_pod_restarts(frames: list[dict[str, Any]]) -> list[PodRestart]:
 
 
 class GrafanaClient:
+    """Encapsula as consultas a fontes de dados através do Grafana."""
+
     def __init__(
         self,
         base_url: str,
@@ -87,6 +93,7 @@ class GrafanaClient:
         instant: bool = True,
         datasource_uid: str = "prometheus",
     ) -> list[dict[str, Any]]:
+        """Consulta Prometheus pelo Grafana dentro da janela solicitada."""
         query_obj: dict[str, Any] = {
             "refId": "A",
             "datasource": {"type": "prometheus", "uid": datasource_uid},
@@ -141,6 +148,7 @@ class GrafanaClient:
         datasource_uid: str,
         window: TimeWindow,
     ) -> int | None:
+        """Consulta o datasource MySQL e retorna um valor escalar."""
         for frame in self._query_mysql_frames(raw_sql, datasource_uid, window):
             values = frame.get("data", {}).get("values", [])
             if values and values[0]:
@@ -154,9 +162,33 @@ class GrafanaClient:
         datasource_uid: str,
         window: TimeWindow,
     ) -> list[int]:
+        """Consulta MySQL e extrai os valores da coluna selecionada."""
         result: list[int] = []
         for frame in self._query_mysql_frames(raw_sql, datasource_uid, window):
             values = frame.get("data", {}).get("values", [])
             if values and values[0]:
                 result.extend(int(v) for v in values[0] if v is not None)
         return result
+
+
+def extract_label_map(frames: list[dict[str, Any]], label_key: str) -> dict[str, float]:
+    """Indexa os valores das séries por seus rótulos de origem."""
+    result: dict[str, float] = {}
+    for frame in frames:
+        fields = frame.get("schema", {}).get("fields", [])
+        values = frame.get("data", {}).get("values", [])
+        if len(fields) < 2 or len(values) < 2 or not values[1]:
+            continue
+        labels = fields[1].get("labels", {})
+        key_val = labels.get(label_key)
+        if not key_val:
+            continue
+        non_null = [float(v) for v in values[1] if v is not None]
+        if non_null:
+            result[str(key_val)] = result.get(str(key_val), 0.0) + non_null[-1]
+    return result
+
+
+def extract_services_map(frames: list[dict[str, Any]]) -> dict[str, float]:
+    """Agrupa os dados retornados pela consulta por serviço."""
+    return extract_label_map(frames, "service")

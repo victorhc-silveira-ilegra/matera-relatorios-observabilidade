@@ -72,6 +72,6 @@ A governanca de mensagens exige aderencia estrita a convencao Conventional Commi
 O arquivo `linters/releaserc.json` rege a automacao de versionamento continuo na branch `main`:
 1. Analisa as mensagens de commit desde a ultima release (`@semantic-release/commit-analyzer`).
 2. Determina a versao semantica subsequente (Patch, Minor ou Major).
-3. Atualiza o arquivo `docs/CHANGELOG.md` com as notas estruturadas da release.
-4. Atualiza a variavel `version = "..."` no arquivo `pyproject.toml`.
+3. Publica as notas estruturadas no GitHub Releases.
+4. Etiqueta o commit aprovado em `main`.
 5. Cria commit e tag Git assinada no repositorio.

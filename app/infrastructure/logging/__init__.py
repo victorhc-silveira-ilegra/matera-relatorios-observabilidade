@@ -26,6 +26,7 @@ from app.infrastructure.logging.redact import (
 
 
 def configure_logging(level: int = logging.INFO) -> logging.Logger:
+    """Configura a saída dos eventos de log conforme o ambiente."""
     logger = logging.getLogger("relatorios")
     if not logger.handlers:
         handler = logging.StreamHandler()

@@ -12,14 +12,16 @@ ROOT = Path(__file__).resolve().parents[2]
 MAX_LINES_PER_FILE = 300
 
 
-def run_step(name: str, cmd: list[str]) -> None:
+def run_step(name: str, cmd: list[str], *, cwd: Path = ROOT) -> None:
+    """Executa um comando do gate na raiz e propaga seu código de falha."""
     print(f"[{name}] executando: {' '.join(cmd)}")
-    result = subprocess.run(cmd, cwd=ROOT)
+    result = subprocess.run(cmd, cwd=cwd)
     if result.returncode != 0:
         raise SystemExit(result.returncode)
 
 
 def validate_structure() -> None:
+    """Confere os arquivos obrigatórios e o limite de linhas da aplicação."""
     required_paths = [
         ROOT / ".env.example",
         ROOT / ".python-version",
@@ -32,7 +34,6 @@ def validate_structure() -> None:
         ROOT / ".github" / "workflows" / "ci.yml",
         ROOT / ".github" / "actions" / "ci" / "setup-python" / "action.yml",
         ROOT / ".github" / "actions" / "ci" / "validate-commitlint" / "action.yml",
-        ROOT / ".github" / "actions" / "ci" / "sync-tags" / "action.yml",
         ROOT / ".github" / "actions" / "ci" / "release" / "action.yml",
         ROOT / ".github" / "actions" / "shared" / "pipeline-summary" / "action.yml",
         ROOT / "config" / "python.json",
@@ -83,16 +84,22 @@ def validate_structure() -> None:
 
 
 def run_python(stage: str) -> None:
+    """Executa a etapa Python com as ferramentas e o escopo do repositório."""
     py = sys.executable
     if stage == "lint":
         run_step("Ruff", [py, "-m", "ruff", "check", "app", "tests", "scripts"])
         run_step("Ruff Format", [py, "-m", "ruff", "format", "--check", "app", "tests", "scripts"])
         run_step("Mypy", [py, "-m", "mypy", "app", "tests"])
-        run_step("Vulture", [py, "-m", "vulture", "--min-confidence", "80", "app"])
+        run_step("Vulture", [py, "-m", "vulture", "--min-confidence", "80", "app", "scripts"])
+        run_step("Interrogate", [py, "-m", "interrogate", "--fail-under", "100", "app", "scripts"])
     elif stage == "validate":
         validate_structure()
     elif stage == "security":
-        run_step("Bandit", [py, "-m", "bandit", "-q", "-c", "pyproject.toml", "-r", "app"])
+        run_step("Bandit aplicação", [py, "-m", "bandit", "-q", "-c", "pyproject.toml", "-r", "app"])
+        run_step(
+            "Bandit automações",
+            [py, "-m", "bandit", "-q", "-c", "pyproject.toml", "-r", "scripts", "--severity-level", "medium"],
+        )
         run_step("Pip-Audit", [py, "-m", "pip_audit", "-r", "requirements.txt"])
     elif stage == "test":
         with TemporaryDirectory() as temp:
@@ -119,10 +126,34 @@ def run_python(stage: str) -> None:
             ):
                 raise RuntimeError("Cobertura de linhas e desvios deve ser 100%.")
     elif stage == "build":
-        run_step("Build", [py, "-m", "build", "--no-isolation", "--wheel"])
+        with TemporaryDirectory() as temp:
+            output = Path(temp)
+            run_step("Build", [py, "-m", "build", "--no-isolation", "--wheel", "--outdir", temp])
+            (wheel,) = output.glob("*.whl")
+            target = output / "runtime"
+            run_step(
+                "Instalar wheel para smoke",
+                [py, "-m", "pip", "install", "--no-index", "--no-deps", "--target", str(target), str(wheel)],
+                cwd=output,
+            )
+            run_step(
+                "Smoke do wheel instalado",
+                [
+                    py,
+                    "-c",
+                    "import sys; sys.path.insert(0, sys.argv[1]); "
+                    "from app.presentation.cli import parse_args; parse_args(['--help'])",
+                    str(target),
+                ],
+                cwd=output,
+            )
+            dist = ROOT / "dist"
+            dist.mkdir(exist_ok=True)
+            shutil.move(wheel, dist / wheel.name)
 
 
 def require_binary(name: str) -> str:
+    """Resolve o executável obrigatório no PATH ou encerra a etapa."""
     binary = shutil.which(name)
     if binary is None:
         raise RuntimeError(f"{name} ausente. Instale a ferramenta e adicione-a ao PATH.")
@@ -130,6 +161,7 @@ def require_binary(name: str) -> str:
 
 
 def run_github(stage: str) -> None:
+    """Executa a etapa de verificação das configurações do GitHub."""
     if stage == "lint":
         workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
         workflows += sorted((ROOT / ".github/workflows").glob("*.yaml"))
@@ -159,6 +191,7 @@ def run_github(stage: str) -> None:
 
 
 def run_scripts(stage: str) -> None:
+    """Executa a etapa de qualidade dos scripts shell e alvos do Makefile."""
     if stage == "lint":
         hooks = ROOT / "linters/git-hooks"
         scripts = {*hooks.rglob("*.sh"), *(ROOT / "scripts").rglob("*.sh")}
@@ -186,6 +219,7 @@ GATES = {
 
 
 def main() -> int:
+    """Processa a entrada da CLI e sinaliza o resultado pelo código de saída."""
     parser = argparse.ArgumentParser(description="Gates de qualidade")
     parser.add_argument("--area", choices=[*GATES, "all"], default="all")
     parser.add_argument("--stage", choices=[*STAGES, "all", "pipeline"], default="all")

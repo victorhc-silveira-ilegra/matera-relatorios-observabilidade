@@ -11,6 +11,7 @@ INDEX_PATTERN = "logs*"
 
 
 def parse_log_distribution(data: dict[str, Any]) -> LogDistribution:
+    """Transforma agregações do OpenSearch em contagens por nível."""
     buckets = data.get("aggregations", {}).get("levels", {}).get("buckets", [])
     counts: dict[str, int] = {}
     for bucket in buckets:
@@ -20,6 +21,8 @@ def parse_log_distribution(data: dict[str, Any]) -> LogDistribution:
 
 
 class OpenSearchClient:
+    """Encapsula consultas e agregações de logs no OpenSearch."""
+
     def __init__(self, base_url: str, username: str, password: str, timeout: float = 30.0) -> None:
         self.base_url = base_url.rstrip("/")
         self.username = username
@@ -62,6 +65,7 @@ class OpenSearchClient:
         window: TimeWindow,
         extra_filters: list[dict[str, Any]] | None = None,
     ) -> LogDistribution:
+        """Consulta a distribuição de logs por nível na janela."""
         must_filters: list[dict[str, Any]] = [self._time_range_filter(window)]
         if extra_filters:
             must_filters.extend(extra_filters)
@@ -79,6 +83,7 @@ class OpenSearchClient:
         return parse_log_distribution(data)
 
     def fetch_count(self, window: TimeWindow, filters: list[dict[str, Any]]) -> int:
+        """Consulta a contagem de documentos que atendem ao filtro."""
         query_body: dict[str, Any] = {
             "size": 0,
             "track_total_hits": True,

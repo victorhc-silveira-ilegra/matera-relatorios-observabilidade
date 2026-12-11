@@ -17,6 +17,8 @@ from app.infrastructure.settings import Settings
 
 
 class FlagshipMetricsAdapter:
+    """Traduz as consultas de observabilidade em métricas de domínio Flagship."""
+
     def __init__(self, settings: Settings, logger: logging.Logger | None = None) -> None:
         self._logger = logger or logging.getLogger("relatorios")
         self._os_hml = OpenSearchClient(
@@ -41,6 +43,7 @@ class FlagshipMetricsAdapter:
         )
 
     def read_hml(self, window: TimeWindow) -> HmlMetrics:
+        """Coleta as métricas de homologação dentro da janela informada."""
         warnings: list[str] = []
         logs = safe_collect(
             "Logs HML",
@@ -112,6 +115,7 @@ class FlagshipMetricsAdapter:
         )
 
     def read_prd(self, current_window: TimeWindow, day_windows: list[TimeWindow]) -> PrdMetrics:
+        """Coleta as métricas de produção dentro da janela informada."""
         warnings: list[str] = []
         logs = safe_collect(
             "Logs PRD",
