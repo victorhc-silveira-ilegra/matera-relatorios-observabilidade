@@ -78,7 +78,7 @@ help:
 	@echo -e "$(YELLOW)Ambiente & Git Hooks:$(RESET)"
 	@echo -e "  $(GREEN)app-setup$(RESET)               - Bootstrap completo: .venv + deps + git-hooks"
 	@echo -e "  $(GREEN)app-install$(RESET)             - Instala e atualiza dependencias no .venv"
-	@echo -e "  $(GREEN)app-pre-commit$(RESET)          - Instala hooks de commit, mensagem e push
+	@echo -e "  $(GREEN)app-pre-commit$(RESET)          - Instala hooks de commit, mensagem e push"
 	@echo -e "  $(GREEN)app-pre-commit-run$(RESET) - Executa lint e validate"
 	@echo -e "  $(GREEN)app-pre-push-run$(RESET)   - Executa segurança, testes e build"
 	@echo -e "  $(GREEN)app-gate$(RESET)           - Executa AREA=<área> STAGE=<etapa>"
