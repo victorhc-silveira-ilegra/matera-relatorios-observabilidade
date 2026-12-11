@@ -4,18 +4,11 @@ Especificacao dos padroes de qualidade de codigo, analise estatica, hooks locais
 
 ---
 
-## 1. Pre-commit e Paridade com Qualidade
+## 1. Git hooks e CI
 
-A configuracao de hooks em `.pre-commit-config.yaml` opera sob o principio de interrupcao imediata na primeira falha (`fail_fast: true`) e executa:
+Os hooks interrompem a execução na primeira falha. O `pre-commit` executa Lint e Validate, o `commit-msg` valida a mensagem com Commitlint e o `pre-push` executa Segurança, Testes e Build.
 
-1. **Commitlint**: Validacao da mensagem de commit no hook `commit-msg` local com base na especificacao Conventional Commits via `.pre-commit-config.yaml` e `linters/git-hooks/commitlint.sh`.
-2. **Estagio 1 (Lint)**: Ruff Check (estilo e boas praticas), Ruff Format Check, Mypy Strict (tipagem estrita) e Vulture (deteccao de codigo morto).
-3. **Estagio 2 (Seguranca)**: Bandit (SAST contra vulnerabilidades de codigo Python) e Pip-Audit (auditoria de CVEs em dependencias).
-4. **Estagio 3 (Testes)**: Pytest com exigencia inegociavel de 100% de cobertura de linhas e ramos (`--cov-branch --cov-fail-under=100`).
-5. **Estagio 4 (Validate)**: Validacao de integridade estrutural da arvore de arquivos e limite maximo de 300 linhas por arquivo em `app/`.
-6. **Estagio 5 (Build)**: Compilacao e empacotamento wheel isolado (`python -m build`).
-
----
+O GitHub Actions começa com Commitlint em PRs e pushes para `main`. Em seguida, os jobs de Python, GitHub e Scripts executam os gates aplicáveis em paralelo. Cada job expõe um step por etapa, com nomes como `Lint | Python`.
 
 ## 2. Instalacao e Execucao de Hooks
 
@@ -25,6 +18,7 @@ make app-pre-commit
 
 # Execucao manual dos hooks sobre toda a arvore de arquivos
 make app-pre-commit-run
+make app-pre-push-run
 ```
 
 ---
@@ -58,7 +52,7 @@ A governanca de mensagens exige aderencia estrita a convencao Conventional Commi
 - **Exemplos Validos**:
   - `feat(flagship): adiciona suporte ao coletor de logs`
   - `fix(revolut): corrige consulta progressiva de metricas nos servicos spi`
-  - `chore(release): 0.2.0 [skip ci]`
+  - `chore(release): 0.2.0 [skip-cd]`
 
 ---
 

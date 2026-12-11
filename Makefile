@@ -2,6 +2,9 @@ SHELL := /bin/bash
 
 RESOLVE_PY := $(shell bash linters/git-hooks/bin/resolve_venv_python.sh 2>/dev/null || echo .venv/bin/python)
 PYTHON := $(RESOLVE_PY)
+ORCHESTRATOR := scripts/operations/clean_workspace.py
+AREA ?= all
+STAGE ?= all
 
 WINDOW ?= 10:30-13:30
 DATE ?=
@@ -20,6 +23,8 @@ RED    := \033[1;31m
 RESET  := \033[0m
 
 .DEFAULT_GOAL := help
+
+.PHONY: app-gate app-pre-push-run
 
 .PHONY: help app-setup app-install app-clean app-quality app-ci app-lint app-security app-test app-tests \
 	app-validate app-build app-format app-dead-code app-audit app-pre-commit app-pre-commit-install app-pre-commit-run \
@@ -73,8 +78,10 @@ help:
 	@echo -e "$(YELLOW)Ambiente & Git Hooks:$(RESET)"
 	@echo -e "  $(GREEN)app-setup$(RESET)               - Bootstrap completo: .venv + deps + git-hooks"
 	@echo -e "  $(GREEN)app-install$(RESET)             - Instala e atualiza dependencias no .venv"
-	@echo -e "  $(GREEN)app-pre-commit$(RESET)          - Instala hooks locais de pre-commit e commit-msg"
-	@echo -e "  $(GREEN)app-pre-commit-run$(RESET)      - Executa hooks de pre-commit em todos os arquivos"
+	@echo -e "  $(GREEN)app-pre-commit$(RESET)          - Instala hooks de commit, mensagem e push
+	@echo -e "  $(GREEN)app-pre-commit-run$(RESET) - Executa lint e validate"
+	@echo -e "  $(GREEN)app-pre-push-run$(RESET)   - Executa segurança, testes e build"
+	@echo -e "  $(GREEN)app-gate$(RESET)           - Executa AREA=<área> STAGE=<etapa>"
 	@echo -e "  $(GREEN)app-clean$(RESET)               - Remove caches, artefatos de build e relatorios temporarios"
 	@echo -e "$(BLUE)========================================================================$(RESET)"
 
@@ -163,22 +170,22 @@ report-all:
 	$(MAKE) report-revolut-all
 
 app-quality app-ci:
-	$(PYTHON) scripts/quality_gate.py
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage pipeline
 
 app-lint:
-	$(PYTHON) scripts/quality_gate.py --stage lint
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage lint
 
 app-security:
-	$(PYTHON) scripts/quality_gate.py --stage security
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage security
 
 app-test app-tests:
-	$(PYTHON) scripts/quality_gate.py --stage test
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage test
 
 app-validate:
-	$(PYTHON) scripts/quality_gate.py --stage validate
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage validate
 
 app-build:
-	$(PYTHON) scripts/quality_gate.py --stage build
+	$(PYTHON) $(ORCHESTRATOR) --area all --stage build
 
 app-format:
 	$(PYTHON) -m ruff format app tests scripts
@@ -190,21 +197,27 @@ app-dead-code:
 app-audit:
 	$(PYTHON) -m pip_audit -r requirements.txt
 
-app-setup: app-install app-pre-commit
+app-setup:
+	$(MAKE) app-install
+	$(MAKE) app-pre-commit
 	@echo -e "$(GREEN)Ambiente e git-hooks inicializados com sucesso.$(RESET)"
 
 app-install:
 	@test -d .venv || python3 -m venv .venv
-	$(PYTHON) -m pip install --upgrade pip
-	$(PYTHON) -m pip install -r requirements.txt -r requirements-dev.txt
+	.venv/bin/python -m pip install --upgrade pip
+	.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
 
 app-pre-commit app-pre-commit-install: git-init
 	bash linters/git-hooks/install.sh
-	chmod +x linters/git-hooks/bin/resolve_venv_python.sh linters/git-hooks/bin/python linters/git-hooks/bin/pre-commit \
-		linters/git-hooks/commitlint.sh
 
 app-pre-commit-run:
-	$(PYTHON) -m pre_commit run --all-files
+	$(PYTHON) -m pre_commit run --config .pre-commit-config.yaml --hook-stage pre-commit --all-files
+
+app-pre-push-run:
+	$(PYTHON) -m pre_commit run --config .pre-commit-config.yaml --hook-stage pre-push --all-files
+
+app-gate:
+	$(PYTHON) $(ORCHESTRATOR) --area "$(AREA)" --stage "$(STAGE)"
 
 app-clean:
 	rm -rf build dist *.egg-info .pytest_cache .coverage htmlcov .mypy_cache .ruff_cache

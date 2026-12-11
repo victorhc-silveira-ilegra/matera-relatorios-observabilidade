@@ -6,52 +6,9 @@ env:
 on:
   push:
     branches: [main]
-    paths:
-      - ".agents/**"
-      - ".gitattributes"
-      - ".gitignore"
-      - ".github/**"
-      - ".pre-commit-config.yaml"
-      - ".python-version"
-      - "AGENTS.md"
-      - "app/**"
-      - "config/**"
-      - "docs/**"
-      - "linters/**"
-      - "Makefile"
-      - "prompt-model.md"
-      - "pyproject.toml"
-      - "README.md"
-      - "requirements*.txt"
-      - "scripts/**"
-      - "tests/**"
   pull_request:
     branches: [main]
-    paths:
-      - ".agents/**"
-      - ".gitattributes"
-      - ".gitignore"
-      - ".github/**"
-      - ".pre-commit-config.yaml"
-      - ".python-version"
-      - "AGENTS.md"
-      - "app/**"
-      - "config/**"
-      - "docs/**"
-      - "linters/**"
-      - "Makefile"
-      - "prompt-model.md"
-      - "pyproject.toml"
-      - "README.md"
-      - "requirements*.txt"
-      - "scripts/**"
-      - "tests/**"
   workflow_dispatch:
-    inputs:
-      skip_cd:
-        description: Apenas CI (sem release)
-        type: boolean
-        default: false
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -70,11 +27,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Commitlint matriz
+          persist-credentials: false
+      - name: Validar mensagens | Commitlint
         uses: ./.github/actions/ci/validate-commitlint
 
   python:
     name: CI - Python
+    needs: commitlint
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -83,28 +42,87 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-      - name: Python matriz
-        uses: ./.github/actions/ci/validate-python
+          persist-credentials: false
+      - name: Configurar Python
+        uses: ./.github/actions/ci/setup-python
+      - name: Lint | Python
+        shell: bash
+        run: make app-gate AREA=python STAGE=lint
+      - name: Validate | Python
+        shell: bash
+        run: make app-gate AREA=python STAGE=validate
+      - name: Segurança | Python
+        shell: bash
+        run: make app-gate AREA=python STAGE=security
+      - name: Testes | Python
+        shell: bash
+        run: make app-gate AREA=python STAGE=test
+      - name: Build | Python
+        shell: bash
+        run: make app-gate AREA=python STAGE=build
 
   scripts:
     name: CI - Scripts
+    needs: commitlint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Obter codigo fonte
         uses: actions/checkout@v4
-      - name: Scripts matriz
-        uses: ./.github/actions/ci/validate-scripts
+        with:
+          persist-credentials: false
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Lint | Scripts
+        shell: bash
+        run: make app-gate AREA=scripts STAGE=lint
+      - name: Validate | Scripts
+        shell: bash
+        run: make app-gate AREA=scripts STAGE=validate
+      - name: Testes | Scripts
+        shell: bash
+        run: make app-gate AREA=scripts STAGE=test
 
   github:
     name: CI - GitHub
+    needs: commitlint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Obter codigo fonte
         uses: actions/checkout@v4
-      - name: GitHub matriz
-        uses: ./.github/actions/ci/validate-github
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Instalar actionlint
+        shell: bash
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash | bash
+          sudo mv actionlint /usr/local/bin/actionlint
+      - name: Instalar Gitleaks
+        shell: bash
+        run: |
+          GITLEAKS_VERSION="8.24.2"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Instalar pre-commit
+        run: python -m pip install pre-commit==4.6.2
+      - name: Lint | GitHub
+        shell: bash
+        run: make app-gate AREA=github STAGE=lint
+      - name: Validate | GitHub
+        shell: bash
+        run: make app-gate AREA=github STAGE=validate
+      - name: Segurança | GitHub
+        shell: bash
+        run: make app-gate AREA=github STAGE=security
 
   release:
     name: CI - Release
@@ -116,8 +134,7 @@ jobs:
       needs.commitlint.result == 'success' &&
       needs.python.result == 'success' &&
       needs.scripts.result == 'success' &&
-      needs.github.result == 'success' &&
-      (github.event_name != 'workflow_dispatch' || github.event.inputs.skip_cd != 'true')
+      needs.github.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -163,7 +180,7 @@ jobs:
   pipeline-summary:
     name: CI/CD - Resumo
     needs: [commitlint, python, scripts, github, release]
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
