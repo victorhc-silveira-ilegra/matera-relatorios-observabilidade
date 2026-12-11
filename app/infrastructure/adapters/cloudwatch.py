@@ -25,6 +25,7 @@ RDS_DISPLAY_NAMES: dict[str, str] = {
 
 
 def build_windowed_url(base_url: str, window: TimeWindow) -> str:
+    """Insere os limites da janela na URL da consulta de métricas."""
     parsed = urlparse(base_url)
     qs = parse_qs(parsed.query)
     qs["start"] = [window.start_utc_iso]
@@ -34,6 +35,7 @@ def build_windowed_url(base_url: str, window: TimeWindow) -> str:
 
 
 def parse_rds_metric_data(payload: dict[str, Any]) -> RdsMetrics:
+    """Extrai medições de CPU da resposta de métricas do CloudWatch."""
     metric_data = payload.get("MetricData", [])
     instances: list[RdsInstanceCpu] = []
     peaks_above_90: list[RdsInstanceCpu] = []
@@ -69,6 +71,7 @@ def parse_rds_metric_data(payload: dict[str, Any]) -> RdsMetrics:
 
 
 def parse_rds_prometheus_frames(frames: list[dict[str, Any]]) -> RdsMetrics:
+    """Reconstitui métricas de CPU de RDS a partir dos frames Prometheus."""
     instances: list[RdsInstanceCpu] = []
     peaks_above_90: list[RdsInstanceCpu] = []
 
@@ -105,11 +108,14 @@ def parse_rds_prometheus_frames(frames: list[dict[str, Any]]) -> RdsMetrics:
 
 
 class FallbackRdsAdapter:
+    """Obtém métricas de RDS por uma origem alternativa quando necessário."""
+
     def __init__(self, primary: RdsMetricsReader, grafana_client: GrafanaClient) -> None:
         self._primary = primary
         self._grafana = grafana_client
 
     def read_rds_cpu(self, window: TimeWindow) -> RdsMetrics:
+        """Retorna as séries de CPU de RDS para a janela do relatório."""
         try:
             result = self._primary.read_rds_cpu(window)
         except Exception as exc:
@@ -135,11 +141,14 @@ class FallbackRdsAdapter:
 
 
 class CloudWatchRdsAdapter:
+    """Consulta e converte métricas de CPU do CloudWatch para o domínio."""
+
     def __init__(self, dashboard_url: str, timeout_ms: int = 45000) -> None:
         self._dashboard_url = dashboard_url
         self._timeout_ms = timeout_ms
 
     def read_rds_cpu(self, window: TimeWindow) -> RdsMetrics:
+        """Retorna as séries de CPU de RDS para a janela do relatório."""
         target_url = build_windowed_url(self._dashboard_url, window)
         captured_payload: dict[str, Any] | None = None
 

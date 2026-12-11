@@ -28,10 +28,6 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 │       └── ci/
 │           ├── setup-python/action.yml       # Setup Python 3.13 e pip cache
 │           ├── validate-commitlint/action.yml# Validacao de Conventional Commits
-│           ├── validate-python/action.yml    # Execucao dos 5 estagios Python
-│           ├── validate-scripts/action.yml   # Validacao sintatica de shell scripts e Makefile
-│           ├── validate-github/action.yml    # Validacao de actions e gitleaks
-│           ├── sync-tags/action.yml          # Sincronizacao de tags Git orfas
 │           └── release/action.yml            # Semantic Release e geracao de changelog
 │
 ├── .agents/                                  # Harness universal para LLMs e agentes autonomos
@@ -94,7 +90,8 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 │
 ├── scripts/                                  # Scripts operacionais e esteira de automacao
 │   ├── README.md                             # Guia do orquestrador de qualidade e scripts
-│   └── quality_gate.py                       # Orquestrador dos 5 estagios (--stage lint|security|test|...)
+│   ├── quality_gate.py                       # Entrada legada dos gates
+│   └── operations/clean_workspace.py          # Orquestrador de qualidade
 │
 └── tests/                                    # Suite de testes com 100% de branch coverage
     ├── conftest.py                           # Fixtures compartilhadas e isolamento de ambiente

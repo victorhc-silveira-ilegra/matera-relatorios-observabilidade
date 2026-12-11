@@ -26,12 +26,15 @@ SAGA_ABOVE_5M_CRITICAL_THRESHOLD = 100
 
 
 class HealthLevel(StrEnum):
+    """Enumera os estados de saúde usados para classificar o ambiente."""
+
     STABLE = "STABLE"
     WARNING = "WARNING"
     CRITICAL = "CRITICAL"
 
     @property
     def badge(self) -> str:
+        """Seleciona o indicador visual para o nível de saúde."""
         if self is HealthLevel.CRITICAL:
             return "🔴"
         if self is HealthLevel.WARNING:
@@ -40,6 +43,7 @@ class HealthLevel(StrEnum):
 
     @property
     def text(self) -> str:
+        """Retorna o texto de apresentação correspondente ao nível."""
         if self is HealthLevel.CRITICAL:
             return "Instável"
         if self is HealthLevel.WARNING:
@@ -48,25 +52,31 @@ class HealthLevel(StrEnum):
 
     @property
     def label(self) -> str:
+        """Retorna o rótulo de apresentação usado pelo relatório."""
         return f"{self.badge} {self.text}"
 
 
 @dataclass(frozen=True)
 class EnvironmentStatus:
+    """Agrupa o nível e o contexto usados para explicar o estado do ambiente."""
+
     level: HealthLevel
     reasons: list[str]
 
     @property
     def label(self) -> str:
+        """Retorna o rótulo de apresentação usado pelo relatório."""
         return self.level.label
 
 
 def has_active_ticket(chamados_text: str) -> bool:
+    """Identifica se o relato de chamados representa uma ocorrência ativa."""
     normalized = chamados_text.strip().lower().rstrip(".")
     return bool(normalized) and normalized not in {"sem ocorrências", "sem ocorrencias", "nenhum"}
 
 
 def evaluate_prd_status(data: FlagshipReportData) -> EnvironmentStatus:
+    """Aplica as regras de saúde de produção às métricas coletadas."""
     critical_reasons: list[str] = []
     warning_reasons: list[str] = []
 
@@ -128,6 +138,7 @@ def evaluate_prd_status(data: FlagshipReportData) -> EnvironmentStatus:
 
 
 def evaluate_hml_status(data: FlagshipReportData) -> EnvironmentStatus:
+    """Aplica as regras de saúde de homologação às métricas coletadas."""
     warning_reasons: list[str] = []
 
     hml = data.hml

@@ -12,6 +12,7 @@ T = TypeVar("T")
 
 
 def describe_error(exc: Exception) -> str:
+    """Normaliza os detalhes da falha para logging ou diagnóstico."""
     if isinstance(exc, httpx.HTTPStatusError):
         status = exc.response.status_code
         detail = ""
@@ -40,6 +41,7 @@ def safe_collect(
     warnings: list[str],
     logger: logging.Logger | None = None,
 ) -> T:
+    """Executa uma coleta e aplica o tratamento previsto em caso de falha."""
     try:
         return fn()
     except Exception as exc:

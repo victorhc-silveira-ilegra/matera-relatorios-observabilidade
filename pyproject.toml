@@ -21,6 +21,11 @@ dev = [
     "ruff>=0.8.0",
     "mypy>=1.13.0",
     "vulture>=2.16",
+    "interrogate==1.7.0",
+    "radon==6.0.1",
+    "diff-cover==12.0.0",
+    "pip-licenses==6.0.1",
+    "mutmut==3.10.0",
     "bandit>=1.8.0",
     "pip-audit>=2.10.1",
     "pytest>=8.3.0",
@@ -86,3 +91,22 @@ skips = ["B101", "B404", "B603", "B607"]
 [tool.vulture]
 min_confidence = 80
 paths = ["app"]
+
+[tool.interrogate]
+fail-under = 100
+ignore-module = true
+ignore-init-method = true
+ignore-init-module = true
+ignore-magic = true
+ignore-private = true
+ignore-semiprivate = true
+ignore-nested-functions = true
+ignore-nested-classes = true
+omit-covered-files = true
+
+[tool.mutmut]
+source_paths = ["app"]
+only_mutate = ["app/domain/time_window.py"]
+also_copy = ["tests", "pyproject.toml"]
+pytest_add_cli_args = ["-o", "addopts=", "-p", "no:cov"]
+pytest_add_cli_args_test_selection = ["tests/unit/domain/test_time_window.py"]

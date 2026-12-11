@@ -13,6 +13,7 @@ def log_event(
     event: str,
     **fields: Any,
 ) -> None:
+    """Emite um evento estruturado com os atributos fornecidos."""
     sanitized = {k: sanitize_value(k, v) for k, v in fields.items()}
     payload = {"event": event, **sanitized}
     logger.log(

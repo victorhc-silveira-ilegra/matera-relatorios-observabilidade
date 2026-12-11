@@ -16,6 +16,8 @@ from app.domain.time_window import TimeWindow
 
 @dataclass(frozen=True)
 class GenerateFlagshipReportCommand:
+    """Reúne a janela e os parâmetros operacionais do relatório Flagship."""
+
     current_window: TimeWindow
     day_windows: list[TimeWindow]
     chamados_hml: str = "Sem ocorrências."
@@ -24,6 +26,8 @@ class GenerateFlagshipReportCommand:
 
 
 class GenerateFlagshipReportUseCase:
+    """Coordena a coleta, a formatação e a entrega do relatório Flagship."""
+
     def __init__(
         self,
         metrics_reader: FlagshipMetricsReader,
@@ -35,6 +39,7 @@ class GenerateFlagshipReportUseCase:
         self._output_port = output_port
 
     def execute(self, command: GenerateFlagshipReportCommand) -> str:
+        """Executa o caso de uso com as dependências fornecidas pelo chamador."""
         hml = self._metrics_reader.read_hml(command.current_window)
         prd = self._metrics_reader.read_prd(command.current_window, command.day_windows)
         if command.skip_rds:
@@ -61,6 +66,8 @@ class GenerateFlagshipReportUseCase:
 
 @dataclass(frozen=True)
 class GenerateRevolutReportCommand:
+    """Reúne a janela e os parâmetros operacionais do relatório Revolut."""
+
     current_window: TimeWindow
     day_windows: list[TimeWindow]
     responsavel: str = "Victor Silveira"
@@ -68,6 +75,8 @@ class GenerateRevolutReportCommand:
 
 
 class GenerateRevolutReportUseCase:
+    """Coordena a coleta, a formatação e a entrega do relatório Revolut."""
+
     def __init__(
         self,
         metrics_reader: RevolutMetricsReader,
@@ -77,6 +86,7 @@ class GenerateRevolutReportUseCase:
         self._output_port = output_port
 
     def execute(self, command: GenerateRevolutReportCommand) -> str:
+        """Executa o caso de uso com as dependências fornecidas pelo chamador."""
         report_data = self._metrics_reader.read_revolut(
             current_window=command.current_window,
             day_windows=command.day_windows,

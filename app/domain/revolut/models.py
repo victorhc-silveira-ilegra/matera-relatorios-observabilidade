@@ -7,30 +7,40 @@ from app.domain.time_window import WindowCount
 
 @dataclass(frozen=True)
 class RevolutLatency:
+    """Transporta as medições de latência do Revolut."""
+
     p50_seconds: float | None = None
     p95_seconds: float | None = None
 
 
 @dataclass(frozen=True)
 class RevolutServiceError:
+    """Identifica erros atribuídos a um serviço Revolut na janela."""
+
     service: str
     value: float
 
 
 @dataclass(frozen=True)
 class RevolutPodRestart:
+    """Identifica reinícios atribuídos a um pod Revolut na janela."""
+
     pod: str
     restarts: float
 
 
 @dataclass(frozen=True)
 class RevolutHttpError:
+    """Representa uma ocorrência HTTP por classe ou código de resposta."""
+
     service: str
     count: int
 
 
 @dataclass(frozen=True)
 class RevolutWindowStatus:
+    """Agrupa o estado observado na janela de monitoramento Revolut."""
+
     period_label: str
     badge: str
     critical_events: int
@@ -39,6 +49,8 @@ class RevolutWindowStatus:
 
 @dataclass
 class RevolutReportData:
+    """Reúne os dados coletados necessários para montar o relatório Revolut."""
+
     date_full: str
     period_label: str
     current_window_label: str

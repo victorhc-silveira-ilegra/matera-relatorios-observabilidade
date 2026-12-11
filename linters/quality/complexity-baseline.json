@@ -1,0 +1,6 @@
+{
+  "app/domain/flagship/formatter.py:format_flagship_report": 30,
+  "app/domain/flagship/status.py:evaluate_prd_status": 29,
+  "app/domain/revolut/formatter.py:evaluate_revolut_status": 21,
+  "app/domain/revolut/formatter.py:format_revolut_report": 24
+}

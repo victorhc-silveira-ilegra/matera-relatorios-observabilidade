@@ -64,3 +64,5 @@ make report-revolut WINDOW=10:30-13:30
 - Suporte restrito aos clientes homologados: `flagship` e `revolut`.
 - Consultas ao cluster Grafana da Revolut exigem presenca do proxy HTTP `10.150.8.18:3128` (rede corporativa / VPN).
 - Consultas ao CloudWatch da Flagship utilizam automacao headless via Playwright sobre dashboard publico AWS.
+
+**Docstrings Python**: Documente os símbolos públicos da aplicação e das automações com docstrings concisas sobre seu contrato. O gate Interrogate exige 100% nesse escopo.

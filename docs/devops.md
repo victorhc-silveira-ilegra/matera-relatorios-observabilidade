@@ -4,83 +4,31 @@ Este documento detalha os estagios de validacao automatizada, ferramentas de QA,
 
 ---
 
-## 1. A Matriz de Qualidade (5 Estagios)
+## Gates locais e GitHub Actions
 
-O projeto implementa uma esteira deterministica de 5 estagios executada pelo script `scripts/quality_gate.py` (suportando a flag `--stage <estagio>`):
+O Makefile, os hooks e os jobs de Python, GitHub e Scripts usam o mesmo orquestrador. Instale Python e Node.js, além de `actionlint` e `gitleaks` no PATH. Rode `make app-install` para preparar as dependências do projeto.
 
-```mermaid
-flowchart LR
-    Lint["1. Lint (Ruff + Mypy + Vulture)"] --> Security["2. Security (Bandit + Pip-Audit)"]
-    Security --> Test["3. Test (Pytest 100%)"]
-    Test --> Validate["4. Validate (Estrutura e Limites)"]
-    Validate --> Build["5. Build (Wheel)"]
-```
+| Comando | Verificação |
+| --- | --- |
+| `make app-pre-commit` | Instala os hooks de commit, mensagem e push |
+| `make app-pre-commit-run` | Lint e Validate em todos os arquivos |
+| `make app-pre-push-run` | Segurança, Testes e Build em todos os arquivos |
+| `make app-gate AREA=python STAGE=test` | Testes e cobertura de 100% na área selecionada |
+| `make app-ci` | Lint, Validate, Segurança, Testes e Build |
 
-### Detalhamento dos Estagios
+No GitHub Actions, Commitlint valida as mensagens em ordem e bloqueia os jobs seguintes se encontrar uma falha. Os jobs de tecnologia param no primeiro step que falhar. PRs e pushes para `main` executam a suíte completa. A release roda somente em push elegível para `main`, após aprovação de todos os jobs. `[skip-cd]` mantém o CI e pula a publicação. O [template de PR](../.github/pull_request_template.md) orienta o registro dos resultados.
 
-1. **Lint**:
-   - `ruff check app tests scripts`: Inspeciona estilo, imports e conformidade.
-   - `ruff format --check app tests scripts`: Valida consistencia de formatacao.
-   - `mypy app tests`: Valida tipagem estrita no modo strict.
-   - `vulture --min-confidence 80 app`: Deteccao automatizada de codigo morto.
-2. **Security**:
-   - `bandit -q -r app`: Analise estatica contra vulnerabilidades de seguranca (SAST).
-   - `pip-audit -r requirements.txt`: Auditoria contra vulnerabilidades conhecidas (CVEs) em dependencias.
-3. **Test**:
-   - `pytest`: Executa a suite de testes estruturada em `tests/unit/` (domain, application, presentation) e `tests/integration/` (infrastructure).
-   - Analise de cobertura com `--cov=app --cov-branch --cov-fail-under=100`. Qualquer ramo nao coberto interrompe o pipeline.
-4. **Validate**:
-   - Valida a presenca de todos os arquivos obrigatorios do Harness de IA, Git, Linters, Releases, Workflows do GitHub Actions, pacote modular de logging e suite de testes segregada.
-   - Verifica se nenhum arquivo em `app/` excede 300 linhas de codigo.
-5. **Build**:
-   - `python -m build --no-isolation --wheel`: Empacota a distribuicao wheel do pacote no diretorio `dist/`.
+A cobertura Python inclui linhas e desvios. O build gera o wheel em `dist/`. O caminho legado `scripts/quality_gate.py` delega a `scripts/operations/clean_workspace.py`.
 
----
+## Proteção, documentação e artefatos
 
-## 2. Git Hooks e Pre-Commit
+As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
 
-O projeto utiliza `pre-commit` e `commitlint` para assegurar que nenhum commit quebre a esteira de qualidade ou viole as convencoes do repositorio:
+Ruff verifica estilo e formato e Vulture verifica código não usado dentro do escopo Python do projeto. Interrogate exige 100% de docstrings nos símbolos públicos da aplicação e das automações. Testes, nomes privados, métodos especiais e funções locais aninhadas ficam fora do escopo de documentação.
 
-- **Instalacao:** `make app-pre-commit` (ou `bash linters/git-hooks/install.sh`).
-- **Hook `commit-msg`:** Executa o `commitlint` via `npx`, garantindo mensagens no padrao Conventional Commits em portugues com **escopo semantico obrigatorio** (`<tipo>(<escopo>): <descricao>`). Mensagens sem escopo sao bloqueadas imediatamente.
-- **Escopos Permitidos:** `app`, `application`, `ci`, `deps`, `docs`, `domain`, `flagship`, `harness`, `hooks`, `infra`, `linters`, `makefile`, `presentation`, `release`, `reports`, `revolut`, `scripts`, `settings`, `tests`.
-- **Hook `pre-commit`:** Executa a Matriz de 5 Estagios (`python-lint`, `python-security`, `python-test`, `python-validate`, `python-build`).
+Os builds arquivam seus artefatos e inventários de dependências. Em pushes para `main`, o job de proveniência atesta os artefatos e os SBOMs antes da release.
 
----
-
-## 3. Semantic Release
-
-O arquivo `linters/releaserc.json` configura o versionamento continuo e publicacao automatica:
-- Analisa commits seguindo o padrao Conventional Commits.
-- Gera notas e atualiza `docs/CHANGELOG.md`.
-- Atualiza o campo `version` em `pyproject.toml`.
-- Gera tags Git correspondentes na branch `main`.
-
----
-
-## 4. Pipeline de CI/CD (GitHub Actions)
-
-A esteira de automacao remota em nuvem esta estruturada em `.github/workflows/ci.yml` e consome composite actions modulares em `.github/actions/`:
-
-### Estrutura de Jobs e Acoes
-
-| Job | Gatilhos | Composite Action | Responsabilidade |
-| :--- | :--- | :--- | :--- |
-| `commitlint` | Push, PR | `ci/validate-commitlint` | Valida mensagens de commit seguindo Conventional Commits |
-| `python` | Push, PR | `ci/validate-python` | Executa os 5 estagios via `scripts/quality_gate.py` com 100% de cobertura |
-| `scripts` | Push, PR | `ci/validate-scripts` | Analisa sintaxe shell (`bash -n`) e alvos do Makefile em dry-run |
-| `github` | Push, PR | `ci/validate-github` | Valida sintaxe de workflows com `actionlint` e segredos com `gitleaks` |
-| `release` | Push em `main` | `ci/sync-tags` + `ci/release` | Sincroniza tags orfas, gera changelog e publica versao semantica |
-| `pipeline-summary` | Push em `main` | `shared/pipeline-summary` | Consolida status de todos os jobs no `GITHUB_STEP_SUMMARY` |
-
-### Controle de Concorrencia e Ignicao
-
-- **Concorrencia:** Cancelamento automatico de builds redundantes na mesma branch/PR via `cancel-in-progress: true`.
-- **Skip CD:** Commits contendo `[skip-cd]` ou disparos manuais (`workflow_dispatch`) com `skip_cd: true` omitem a etapa de publicacao de release mantendo todas as validacoes de qualidade ativas.
-
----
-
-## 5. Comandos Operacionais (Makefile)
+## Comandos Operacionais (Makefile)
 
 O `Makefile` expoe alvos diretos para desenvolvedores, esteiras de automacao e operacao diaria:
 
@@ -91,9 +39,9 @@ make help
 # Matriz de Qualidade & CI/CD (Codigo / App)
 make app-quality          # Executa todos os 5 estagios da Matriz de Qualidade (ou app-ci)
 make app-lint             # Estagio 1: Ruff check, format, Mypy strict e Vulture
-make app-security         # Estagio 2: Bandit SAST e Pip-Audit
-make app-test             # Estagio 3: Pytest com 100% de branch coverage (ou app-tests)
-make app-validate         # Estagio 4: Valida estrutura e limite de linhas
+make app-security         # Bandit SAST e Pip-Audit
+make app-test             # Pytest com 100% de branch coverage (ou app-tests)
+make app-validate         # Valida estrutura e limite de linhas
 make app-build            # Estagio 5: Empacota a distribuicao wheel
 
 # Ferramentas individuais de QA
@@ -105,7 +53,8 @@ make app-audit            # Auditoria de vulnerabilidades em dependencias
 make app-setup            # Bootstrap completo: .venv + deps + git-hooks
 make app-install          # Instala dependencias no .venv
 make app-pre-commit       # Instala hooks locais (ou app-pre-commit-install)
-make app-pre-commit-run   # Executa hooks em todos os arquivos
+make app-pre-commit-run   # Lint e Validate
+make app-pre-push-run     # Segurança, Testes e Build
 make app-clean            # Limpa caches, builds e artefatos temporarios
 
 # Cadeia Operacional - Flagship (DTW)
@@ -128,3 +77,11 @@ make report-revolut-all                   # Executa toda a cadeia diaria sequenc
 # Execucao Consolidada (Ambos os Clientes)
 make report-all                           # Executa toda a cadeia diaria de Flagship e Revolut
 ```
+
+## Gates de risco do CI
+
+- Ruff verifica estilo e formato antes da análise de tipos e da higiene do Python. Mypy usa modo estrito, inclusive para as automações. Vulture e Interrogate verificam código morto e docstrings. Radon bloqueia complexidade acima do grau C em símbolos novos e aumentos nas poucas exceções versionadas.
+- Gitleaks confere a área preparada para commit e os commits do CI. Bandit roda no gate local e no CI. CodeQL usa a suíte `security-extended`, publica o SARIF no workflow e bloqueia erros ou severidades de segurança a partir de 7.
+- Pip-audit bloqueia CVEs instaladas. O inventário versionado rejeita licenças de runtime novas ou desconhecidas. Dependabot verifica semanalmente os ecossistemas configurados após a configuração chegar à branch principal.
+- Os testes exigem 100% de cobertura nas linhas executáveis alteradas, além dos limiares globais existentes. O gate de mutação exige que os testes eliminem 100% dos mutantes no módulo crítico configurado.
+- Mutmut testa o contrato das janelas do relatório. O artefato é o wheel validado por smoke com SBOM.

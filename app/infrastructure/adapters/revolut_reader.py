@@ -19,6 +19,12 @@ from app.infrastructure.adapters.grafana import (
     extract_pod_restarts,
     extract_scalar_from_frames,
 )
+from app.infrastructure.adapters.grafana import (
+    extract_label_map as extract_label_map,
+)
+from app.infrastructure.adapters.grafana import (
+    extract_services_map as extract_services_map,
+)
 from app.infrastructure.adapters.resilience import safe_collect
 from app.infrastructure.settings import Settings
 
@@ -44,28 +50,9 @@ LOG_M5_NORMALIZED_MAX = 100.0
 LOG_CURR_NORMALIZED_MAX = 25.0
 
 
-def extract_label_map(frames: list[dict[str, Any]], label_key: str) -> dict[str, float]:
-    result: dict[str, float] = {}
-    for frame in frames:
-        fields = frame.get("schema", {}).get("fields", [])
-        values = frame.get("data", {}).get("values", [])
-        if len(fields) < 2 or len(values) < 2 or not values[1]:
-            continue
-        labels = fields[1].get("labels", {})
-        key_val = labels.get(label_key)
-        if not key_val:
-            continue
-        non_null = [float(v) for v in values[1] if v is not None]
-        if non_null:
-            result[str(key_val)] = result.get(str(key_val), 0.0) + non_null[-1]
-    return result
-
-
-def extract_services_map(frames: list[dict[str, Any]]) -> dict[str, float]:
-    return extract_label_map(frames, "service")
-
-
 class RevolutMetricsAdapter:
+    """Traduz respostas da observabilidade em métricas do relatório Revolut."""
+
     def __init__(self, settings: Settings, logger: logging.Logger | None = None) -> None:
         if not settings.grafana_revolut_user or not settings.grafana_revolut_pass:
             raise ValueError("Credenciais GRAFANA_REVOLUT_USER/GRAFANA_REVOLUT_PASS nao configuradas no .env")
@@ -211,6 +198,7 @@ class RevolutMetricsAdapter:
         responsavel: str,
         chamados: str,
     ) -> RevolutReportData:
+        """Reúne as métricas do Revolut necessárias ao relatório da janela."""
         has_ticket = chamados.strip().lower().rstrip(".") not in {"sem ocorrências", "sem ocorrencias", ""}
         recebedor_pix: list[WindowCount] = []
         pagador_pix: list[WindowCount] = []

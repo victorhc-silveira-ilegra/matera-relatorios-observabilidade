@@ -80,7 +80,7 @@ flowchart TD
   - Apuração de latências PIX Pagador (P50 <= 0.9s, P95 <= 1.5s) e Recebedor (P50 <= 1.4s, P95 <= 2.3s).
   - Gatilho progressivo para 12 serviços SPI: análise em janela `[15m]`, refinando para `[5m]` e `[1m]` em caso de anomalia para validar normalização recente.
 - **Qualidade e Cobertura 100% Inegociáveis**:
-  - Matriz de 5 estágios: `Lint` -> `Security` -> `Test` (100% branch coverage) -> `Validate` -> `Build`.
+  - Matriz de 5 estágios: `Lint` → `Validate` → `Security` → `Test` (100% branch coverage) → `Build`.
   - Tipagem estrita com `mypy --strict`, linter unificado `ruff`, auditoria SAST com `bandit` e `pip-audit`.
   - Teto rígido de no máximo 300 linhas por arquivo e ausência de comentários em arquivos Python de código e testes.
 - **Cadeia Completa de Horários Oficiais (BRT)**:
@@ -160,7 +160,8 @@ make app-test                 # Pytest com 100% de branch coverage (ou make app-
 make app-validate             # Validação estrutural de arquivos e teto de linhas
 make app-build                # Empacotamento de pacote wheel
 make app-format               # Auto-formatação com Ruff
-make app-pre-commit-run       # Executa todos os hooks do pre-commit
+make app-pre-commit-run       # Executa lint e validate
+make app-pre-push-run         # Executa segurança, testes e build
 make app-clean                # Limpeza de artefatos temporários e caches
 ```
 

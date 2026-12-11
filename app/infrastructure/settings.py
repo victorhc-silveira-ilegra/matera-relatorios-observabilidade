@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 
 @dataclass(frozen=True)
 class Settings:
+    """Agrupa a configuração carregada do ambiente para o processo."""
+
     kibana_hml_user: str
     kibana_hml_pass: str
     kibana_prd_user: str
@@ -33,6 +35,7 @@ def _require_env(name: str, default: str | None = None) -> str:
 
 
 def load_settings(env_path: str | None = None) -> Settings:
+    """Carrega as opções de ambiente exigidas para a coleta dos relatórios."""
     load_dotenv(dotenv_path=env_path, override=True)
     return Settings(
         kibana_hml_user=_require_env("KIBANA_HML_USER"),

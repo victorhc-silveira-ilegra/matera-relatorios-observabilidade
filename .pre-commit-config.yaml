@@ -1,9 +1,6 @@
 minimum_pre_commit_version: "3.5.0"
-
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 fail_fast: true
-
-default_language_version:
-  python: python3.13
 
 repos:
   - repo: local
@@ -12,46 +9,101 @@ repos:
         name: Commitlint (Conventional Commits)
         entry: bash linters/git-hooks/commitlint.sh
         language: system
+        always_run: true
+        stages: [commit-msg]
+
+      - id: secrets-staged
+        name: Segredos em arquivos preparados
+        entry: gitleaks git --staged --redact --no-banner
+        language: system
         pass_filenames: false
         always_run: true
-        stages: [pre-commit, commit-msg]
+        stages: [pre-commit]
 
       - id: python-lint
-        name: "Python | Lint"
-        entry: linters/git-hooks/bin/python scripts/quality_gate.py --stage lint
+        name: "Lint | Python"
+        entry: make app-gate AREA=python STAGE=lint
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
 
-      - id: python-security
-        name: "Python | Seguranca"
-        entry: linters/git-hooks/bin/python scripts/quality_gate.py --stage security
+      - id: scripts-lint
+        name: "Lint | Scripts"
+        entry: make app-gate AREA=scripts STAGE=lint
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
 
-      - id: python-test
-        name: "Python | Testes"
-        entry: linters/git-hooks/bin/python scripts/quality_gate.py --stage test
+      - id: github-lint
+        name: "Lint | GitHub"
+        entry: make app-gate AREA=github STAGE=lint
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
 
       - id: python-validate
-        name: "Python | Validate"
-        entry: linters/git-hooks/bin/python scripts/quality_gate.py --stage validate
+        name: "Validate | Python"
+        entry: make app-gate AREA=python STAGE=validate
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
 
-      - id: python-build
-        name: "Python | Build"
-        entry: linters/git-hooks/bin/python scripts/quality_gate.py --stage build
+      - id: scripts-validate
+        name: "Validate | Scripts"
+        entry: make app-gate AREA=scripts STAGE=validate
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
+
+      - id: github-validate
+        name: "Validate | GitHub"
+        entry: make app-gate AREA=github STAGE=validate
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: python-security
+        name: "Segurança | Python"
+        entry: make app-gate AREA=python STAGE=security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: github-security
+        name: "Segurança | GitHub"
+        entry: make app-gate AREA=github STAGE=security
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: python-test
+        name: "Testes | Python"
+        entry: make app-gate AREA=python STAGE=test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: scripts-test
+        name: "Testes | Scripts"
+        entry: make app-gate AREA=scripts STAGE=test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: python-build
+        name: "Build | Python"
+        entry: make app-gate AREA=python STAGE=build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
