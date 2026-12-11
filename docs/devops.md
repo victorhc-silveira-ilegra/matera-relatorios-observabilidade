@@ -22,7 +22,7 @@ A cobertura Python inclui linhas e desvios. O build gera o wheel em `dist/`. O c
 
 ## Proteção, documentação e artefatos
 
-O check `CI - Gate obrigatório` exige sucesso explícito de todos os jobs de qualidade para permitir a integração em `main`. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases. A branch principal recebe alterações de código pelo fluxo de PR.
+As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
 
 Ruff verifica estilo e formato e Vulture verifica código não usado dentro do escopo Python do projeto. Interrogate exige 100% de docstrings nos símbolos públicos da aplicação e das automações. Testes, nomes privados, métodos especiais e funções locais aninhadas ficam fora do escopo de documentação.
 
