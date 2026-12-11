@@ -28,7 +28,6 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 │       └── ci/
 │           ├── setup-python/action.yml       # Setup Python 3.13 e pip cache
 │           ├── validate-commitlint/action.yml# Validacao de Conventional Commits
-│           ├── sync-tags/action.yml          # Sincronizacao de tags Git orfas
 │           └── release/action.yml            # Semantic Release e geracao de changelog
 │
 ├── .agents/                                  # Harness universal para LLMs e agentes autonomos
