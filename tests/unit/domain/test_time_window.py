@@ -40,3 +40,8 @@ def test_detect_current_window() -> None:
     assert detect_current_window(datetime(2026, 11, 12, 11, 0, tzinfo=BRT)) == "08:30-10:30"
     assert detect_current_window(datetime(2026, 11, 12, 14, 0, tzinfo=BRT)) == "10:30-13:30"
     assert detect_current_window(datetime(2026, 11, 12, 17, 0, tzinfo=BRT)) == "13:30-16:30"
+
+
+def test_detect_current_window_rollover_is_inclusive() -> None:
+    assert detect_current_window(datetime(2026, 11, 12, 13, 30, tzinfo=BRT)) == "10:30-13:30"
+    assert detect_current_window(datetime(2026, 11, 12, 16, 30, tzinfo=BRT)) == "13:30-16:30"

@@ -87,11 +87,16 @@ def run_python(stage: str) -> None:
     """Executa a etapa Python com as ferramentas e o escopo do repositório."""
     py = sys.executable
     if stage == "lint":
-        run_step("Ruff", [py, "-m", "ruff", "check", "app", "tests", "scripts"])
-        run_step("Ruff Format", [py, "-m", "ruff", "format", "--check", "app", "tests", "scripts"])
+        run_step("Ruff", [py, "-m", "ruff", "check", "app", "tests", "scripts", "linters/quality"])
+        run_step("Ruff Format", [py, "-m", "ruff", "format", "--check", "app", "tests", "scripts", "linters/quality"])
         run_step("Mypy", [py, "-m", "mypy", "app", "tests"])
-        run_step("Vulture", [py, "-m", "vulture", "--min-confidence", "80", "app", "scripts"])
-        run_step("Interrogate", [py, "-m", "interrogate", "--fail-under", "100", "app", "scripts"])
+        run_step(
+            "Mypy automações",
+            ["env", "MYPYPATH=scripts", py, "-m", "mypy", "--strict", "--explicit-package-bases", "scripts"],
+        )
+        run_step("Radon", [py, "linters/quality/complexity_gate.py", "app", "scripts", "linters/quality"])
+        run_step("Vulture", [py, "-m", "vulture", "--min-confidence", "80", "app", "scripts", "linters/quality"])
+        run_step("Interrogate", [py, "-m", "interrogate", "--fail-under", "100", "app", "scripts", "linters/quality"])
     elif stage == "validate":
         validate_structure()
     elif stage == "security":
@@ -100,7 +105,8 @@ def run_python(stage: str) -> None:
             "Bandit automações",
             [py, "-m", "bandit", "-q", "-c", "pyproject.toml", "-r", "scripts", "--severity-level", "medium"],
         )
-        run_step("Pip-Audit", [py, "-m", "pip_audit", "-r", "requirements.txt"])
+        run_step("Pip-Audit", [py, "-m", "pip_audit", "--local"])
+        run_step("Licenças Python", ["bash", "linters/quality/runtime-licenses.sh", py, "requirements.txt"])
     elif stage == "test":
         with TemporaryDirectory() as temp:
             report = Path(temp) / "coverage.json"
@@ -114,6 +120,7 @@ def run_python(stage: str) -> None:
                     "--cov-branch",
                     "--cov-fail-under=100",
                     f"--cov-report=json:{report}",
+                    f"--cov-report=xml:{Path(temp) / 'coverage.xml'}",
                 ],
             )
             coverage = json.loads(report.read_text(encoding="utf-8"))
@@ -125,6 +132,10 @@ def run_python(stage: str) -> None:
                 or totals["missing_branches"]
             ):
                 raise RuntimeError("Cobertura de linhas e desvios deve ser 100%.")
+            run_step(
+                "Cobertura do diff", ["bash", "linters/quality/coverage-diff.sh", py, str(Path(temp) / "coverage.xml")]
+            )
+        run_step("Mutmut", ["bash", "linters/quality/mutation.sh", py, str(ROOT), "app"])
     elif stage == "build":
         with TemporaryDirectory() as temp:
             output = Path(temp)
@@ -194,7 +205,7 @@ def run_scripts(stage: str) -> None:
     """Executa a etapa de qualidade dos scripts shell e alvos do Makefile."""
     if stage == "lint":
         hooks = ROOT / "linters/git-hooks"
-        scripts = {*hooks.rglob("*.sh"), *(ROOT / "scripts").rglob("*.sh")}
+        scripts = {*hooks.rglob("*.sh"), *(ROOT / "scripts").rglob("*.sh"), *(ROOT / "linters/quality").glob("*.sh")}
         scripts.update(hooks / name for name in ("pre-commit", "commit-msg", "bin/python", "bin/pre-commit"))
         for script in sorted(scripts):
             run_step("Sintaxe Bash", [require_binary("bash"), "-n", str(script)])

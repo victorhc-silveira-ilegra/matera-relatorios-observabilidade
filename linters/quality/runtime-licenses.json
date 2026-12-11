@@ -1,0 +1,17 @@
+{
+  "Pygments": "BSD-2-Clause",
+  "anyio": "MIT",
+  "certifi": "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)",
+  "greenlet": "MIT AND PSF-2.0",
+  "h11": "MIT; MIT License",
+  "httpcore": "BSD-3-Clause",
+  "httpx": "BSD-3-Clause",
+  "idna": "BSD-3-Clause",
+  "iniconfig": "MIT",
+  "packaging": "Apache-2.0 OR BSD-2-Clause",
+  "playwright": "Apache-2.0",
+  "pluggy": "MIT; MIT License",
+  "pytest": "MIT",
+  "python-dotenv": "BSD-3-Clause",
+  "typing_extensions": "PSF-2.0"
+}

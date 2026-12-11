@@ -100,3 +100,4 @@ docs/_build/
 .pdm-python
 .pdm-build/
 __pypackages__/
+mutants/
