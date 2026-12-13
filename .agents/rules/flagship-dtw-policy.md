@@ -1,4 +1,11 @@
+---
+trigger: model_decision
+description: "Use em mudanças ou operação dos relatórios Flagship DTW."
+---
+
 # Regra de Negocio: Politica Operacional Flagship (DTW)
+
+Skills globais aplicáveis conforme a [matriz do projeto](../../AGENTS.md). `prometheus-grafana`, `aws-observability`, `playwright-skill`.
 
 Esta regra governa a coleta, processamento de metricas e avaliacao de status para o cliente Flagship (DTW).
 

@@ -1,4 +1,10 @@
+---
+trigger: always_on
+---
+
 # Regra Arquitetural: DDD e Arquitetura Hexagonal
+
+Skills globais aplicáveis conforme a [matriz do projeto](../../AGENTS.md). `ddd-hexagonal-architect`, `domain-driven-design`.
 
 Esta regra define os limites, contratos e fluxos de dependencia inegociaveis do projeto de Relatorios de Observabilidade.
 

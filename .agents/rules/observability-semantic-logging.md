@@ -1,4 +1,11 @@
+---
+trigger: model_decision
+description: "Use ao alterar logs, sanitização, observabilidade ou canais de entrega."
+---
+
 # Regra de Observabilidade: Logging Semantico e Separacao de Sinks
+
+Skills globais aplicáveis conforme a [matriz do projeto](../../AGENTS.md). `python-pro`.
 
 Esta regra define os padroes de emissao de logs estruturados, severidades e separacao categorica entre logs de processo e produtos operacionais entregues.
 

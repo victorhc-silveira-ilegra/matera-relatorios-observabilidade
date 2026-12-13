@@ -1,4 +1,11 @@
+---
+trigger: model_decision
+description: "Use em mudanças ou operação dos relatórios Revolut MIP."
+---
+
 # Regra de Negocio: Politica Operacional Revolut (MIP)
+
+Skills globais aplicáveis conforme a [matriz do projeto](../../AGENTS.md). `prometheus-grafana`, `aws-networking`.
 
 Esta regra governa a coleta, comunicacao via proxy e validacao de metricas do cliente Revolut (MIP - Producao AWS).
 

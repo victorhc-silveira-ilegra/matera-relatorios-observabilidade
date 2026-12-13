@@ -51,12 +51,12 @@ A validacao continua opera sobre 5 estagios deterministicos:
 | Ordem | Estagio | Finalidade |
 | :---: | :--- | :--- |
 | **1** | `Lint` | Analise estatica de formatacao, sintaxe e tipos (`ruff`, `mypy --strict`) |
-| **2** | `Security` | Varredura de vulnerabilidades e segredos (`bandit`) |
-| **3** | `Test` | Execucao automatizada da suite com 100% de cobertura de linhas e branches |
-| **4** | `Validate` | Validacao estrutural de manifestos, presenca de harness e limites de dimensao |
+| **2** | `Validate` | Validacao estrutural de manifestos, presenca de harness e limites de dimensao |
+| **3** | `Security` | Varredura de vulnerabilidades e segredos (`bandit`) |
+| **4** | `Test` | Execucao automatizada da suite com 100% de cobertura de linhas e branches |
 | **5** | `Build` | Validacao de empacotamento e build de distribucao wheel |
 
-O orquestrador unificado (`scripts/quality_gate.py`) centraliza a execucao desses estagios para o desenvolvedor e pipelines automatizados.
+O orquestrador unificado (`scripts/operations/clean_workspace.py`) centraliza a execucao desses estagios para o desenvolvedor e pipelines automatizados.
 
 ## 4. Observabilidade e Logging Semantico
 
@@ -69,7 +69,7 @@ O orquestrador unificado (`scripts/quality_gate.py`) centraliza a execucao desse
 
 O repositorio expoe um harness universal em `.agents/` para consumo por qualquer LLM ou agente inteligente:
 - `.agents/rules/`: Regras de conduta, arquitetura, testes, logging e politicas de clientes.
-- `.agents/skills/`: Guias operacionais e manuais passo a passo para execucao de rotinas complexas.
+- [AGENTS.md](AGENTS.md) indica as skills globais por atividade. Os procedimentos do projeto ficam nas regras e em `docs/`.
 
 ## 6. Prompt para Bootstrap de Novos Clientes
 
@@ -91,5 +91,5 @@ CONTRATO ARQUITETURAL:
 3. Adaptadores em app/infrastructure/adapters/<<<cliente>>>_reader.py
 4. Entrypoint CLI estendido em app/presentation/cli.py
 5. Testes unitarios com 100% de branch coverage em tests/
-6. Politica em .agents/rules/<<<cliente>>>-policy.md e skill em .agents/skills/generate-<<<cliente>>>-report/SKILL.md
+6. Política em .agents/rules/<<<cliente>>>-policy.md e instruções operacionais em docs ou README.md
 ```

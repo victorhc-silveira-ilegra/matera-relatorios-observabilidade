@@ -1,4 +1,10 @@
+---
+trigger: always_on
+---
+
 # Regra de Engenharia: Qualidade, Testes e CI/CD
+
+Skills globais aplicáveis conforme a [matriz do projeto](../../AGENTS.md). `zero-defect-quality-gate`, `pytest-skill`, `github-actions`.
 
 Esta regra padroniza as praticas de desenvolvimento orientado a testes (TDD), analises estaticas, convencoes de codigo e matriz de automacao.
 
@@ -18,21 +24,12 @@ Esta regra padroniza as praticas de desenvolvimento orientado a testes (TDD), an
 
 ---
 
-## 2. A Matriz de 5 Estagios
+## 2. Esteira de validação
 
-A validacao local e de CI executa estritamente os 5 estagios abaixo na ordem exata:
-
-```text
-1. Lint      -> Verificacao de estilo (Ruff) e tipos estritos (Mypy --strict)
-2. Security  -> Varredura de vulnerabilidades (Bandit)
-3. Test      -> Suite automatizada com meta de 100% de cobertura de branches
-4. Validate  -> Validacao de estrutura de arquivos, presenca de harness e limite de 300 linhas
-5. Build     -> Compilacao e empacotamento de distribuicao wheel
-```
-
-- **Orquestrador Central**: O script `scripts/quality_gate.py` centraliza a execucao desses 5 estagios e pode ser invocado via `make quality`.
-
----
+- Execute `make app-ci` para rodar Lint → Validate → Segurança → Testes → Build. Use `make app-gate AREA=<área> STAGE=<etapa>` para um gate das áreas `python`, `github` e `scripts`.
+- O `pre-commit` roda Lint e Validate. O `commit-msg` valida a mensagem real, e o `pre-push` executa Segurança, Testes e Build. No GitHub, Commitlint precede os jobs de tecnologia.
+- Exija 100% nas linhas executáveis alteradas e 100% de mutantes eliminados no módulo configurado em `pyproject.toml`. O Interrogate exige 100% de docstrings concisas nos símbolos públicos do escopo configurado.
+- Consulte os validadores e a publicação em [docs/devops.md](../../docs/devops.md).
 
 ## 3. Padrao de Estilo e Nomenclatura
 
@@ -57,5 +54,5 @@ A validacao local e de CI executa estritamente os 5 estagios abaixo na ordem exa
   refactor(domain): simplifica formatacao de latencias pix
   test(infra): adiciona cobertura para timeout de scraper rds
   docs(docs): atualiza diagrama de camadas e fluxo hexagonal
-  chore(release): 0.2.0 [skip ci]
+  chore(release): 0.2.0 [skip-cd]
   ```
