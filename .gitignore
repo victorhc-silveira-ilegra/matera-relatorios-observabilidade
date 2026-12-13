@@ -101,3 +101,5 @@ docs/_build/
 .pdm-build/
 __pypackages__/
 mutants/
+
+/coverage/
