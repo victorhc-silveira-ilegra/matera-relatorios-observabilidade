@@ -211,6 +211,7 @@ def run_scripts(stage: str) -> None:
             if not (ROOT / path).is_file():
                 raise RuntimeError(f"Arquivo obrigatório ausente: {path}")
     elif stage == "test":
+        run_step("Cobertura Python operacional", [sys.executable, "linters/quality/operations_coverage.py"])
         targets = ["app-quality", "app-lint", "app-test", "app-security", "app-validate", "app-build", "quality"]
         targets.extend(
             f"report-{report}-{window}" for report in ("flagship", "revolut") for window in ("10:30", "13:30", "0830")

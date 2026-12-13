@@ -20,6 +20,8 @@ No GitHub Actions, Commitlint valida as mensagens em ordem e bloqueia os jobs se
 
 A cobertura Python inclui linhas e desvios. O build gera o wheel em `dist/`. O caminho legado `scripts/quality_gate.py` delega a `scripts/operations/clean_workspace.py`.
 
+O step `Testes | Scripts` bloqueia a esteira se a cobertura global de linhas ou desvios em `scripts/` ou `linters/quality/` ficar abaixo de 100%. O GitHub publica os relatórios JSON e XML após a aprovação.
+
 ## Proteção, documentação e artefatos
 
 As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
