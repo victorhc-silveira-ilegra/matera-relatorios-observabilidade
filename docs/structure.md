@@ -21,7 +21,7 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 ├── .github/                                  # Workflows e Composite Actions de CI/CD
 │   ├── workflows.md                          # Documentacao tecnica de workflows e automacoes
 │   ├── workflows/
-│   │   └── ci.yml                            # Pipeline principal de CI/CD (Push, PR, Dispatch)
+│       └── ci.yml                            # Pipeline principal de CI/CD (Push, PR, Dispatch)
 │   └── actions/
 │       ├── shared/
 │       │   └── pipeline-summary/action.yml   # Consolidacao visual no GitHub Step Summary
@@ -30,38 +30,35 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 │           ├── validate-commitlint/action.yml# Validacao de Conventional Commits
 │           └── release/action.yml            # Semantic Release e geracao de changelog
 │
+├── AGENTS.md                             # Contrato local e matriz de skills globais
+├── GEMINI.md                             # Link simbólico para AGENTS.md
 ├── .agents/                                  # Harness universal para LLMs e agentes autonomos
 │   ├── README.md                             # Manifesto e diretrizes de consumo do harness
-│   ├── rules/                                # Regras arquiteturais e politicas invariantes
-│   │   ├── architecture-hexagonal-ddd.md     # Isolamento de camadas e regras de dependencia
-│   │   ├── flagship-dtw-policy.md            # Politica operacional do cliente Flagship (DTW)
-│   │   ├── revolut-mip-policy.md             # Politica operacional do cliente Revolut (MIP)
-│   │   ├── observability-semantic-logging.md # Padroes de logging estruturado e sinks
-│   │   └── code-quality-testing.md           # Padroes TDD, cobertura 100% e CI/CD
-│   └── skills/                               # Habilidades operacionais especializadas
-│       ├── generate-flagship-report/SKILL.md # Procedimento de geracao do relatorio Flagship
-│       ├── generate-revolut-report/SKILL.md  # Procedimento de geracao do relatorio Revolut
-│       ├── quality-gate/SKILL.md             # Execucao e diagnostico da Matriz de 5 Estagios
-│       └── observability-ops/SKILL.md        # Operacoes de rede, proxy HTTP e scrapers
+│   └── rules/                                # Regras arquiteturais e politicas invariantes
+│       ├── architecture-hexagonal-ddd.md     # Isolamento de camadas e regras de dependencia
+│       ├── flagship-dtw-policy.md            # Politica operacional do cliente Flagship (DTW)
+│       ├── revolut-mip-policy.md             # Politica operacional do cliente Revolut (MIP)
+│       ├── observability-semantic-logging.md # Padroes de logging estruturado e sinks
+│       └── code-quality-testing.md           # Padroes TDD, cobertura 100% e CI/CD
 │
 ├── app/                                      # Codigo-fonte da aplicacao (Hexagonal / DDD)
 │   ├── README.md                             # Especificacao tecnica dos modulos e regra de dependencia
 │   ├── domain/                               # Nucleo puro de dominio
-│   │   ├── time_window.py                    # Value Object TimeWindow e janelas oficiais BRT
-│   │   ├── flagship/                         # Dominio Flagship (models, status, formatter)
-│   │   └── revolut/                          # Dominio Revolut (models, formatter)
+│       ├── time_window.py                    # Value Object TimeWindow e janelas oficiais BRT
+│       ├── flagship/                         # Dominio Flagship (models, status, formatter)
+│       └── revolut/                          # Dominio Revolut (models, formatter)
 │   ├── application/                          # Casos de uso e portas abstratas
-│   │   ├── ports.py                          # Protocolos typing.Protocol
-│   │   └── use_cases.py                      # GenerateFlagshipReport e GenerateRevolutReport
+│       ├── ports.py                          # Protocolos typing.Protocol
+│       └── use_cases.py                      # GenerateFlagshipReport e GenerateRevolutReport
 │   ├── infrastructure/                       # Adaptadores de I/O, configuracoes e logging
-│   │   ├── settings.py                       # Validacao de variaveis de ambiente
-│   │   ├── logging/                          # Pacote modular de logging semantico
+│       ├── settings.py                       # Validacao de variaveis de ambiente
+│       ├── logging/                          # Pacote modular de logging semantico
 │   │   │   ├── __init__.py                   # Fachada reexportando log_event e configure_logging
 │   │   │   ├── events.py                     # Catalogo canonico de eventos
 │   │   │   ├── redact.py                     # Higienizacao e redacao de URLs e segredos
 │   │   │   ├── emit.py                       # Emissao estruturada de eventos semanticos
 │   │   │   └── formatters.py                 # Formatadores JsonSemanticFormatter e TextSemanticFormatter
-│   │   └── adapters/                         # OpenSearch, Grafana, CloudWatch e Readers
+│       └── adapters/                         # OpenSearch, Grafana, CloudWatch e Readers
 │   └── presentation/                         # Ponto de entrada e composition root
 │       └── cli.py                            # CLI unificada (--client flagship|revolut)
 │

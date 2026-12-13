@@ -82,7 +82,7 @@ flowchart TD
 - **Qualidade e Cobertura 100% Inegociáveis**:
   - Matriz de 5 estágios: `Lint` → `Validate` → `Security` → `Test` (100% branch coverage) → `Build`.
   - Tipagem estrita com `mypy --strict`, linter unificado `ruff`, auditoria SAST com `bandit` e `pip-audit`.
-  - Teto rígido de no máximo 300 linhas por arquivo e ausência de comentários em arquivos Python de código e testes.
+  - Teto rígido de no máximo 300 linhas por arquivo e docstrings concisas em 100% dos símbolos públicos no escopo do Interrogate.
 - **Cadeia Completa de Horários Oficiais (BRT)**:
   - Manhã (`08:30–10:30`), Meio-dia (`10:30–13:30`), Tarde (`13:30–16:30`), detecção automática pelo relógio e execução sequencial da cadeia diária completa.
 
@@ -165,11 +165,17 @@ make app-pre-push-run         # Executa segurança, testes e build
 make app-clean                # Limpeza de artefatos temporários e caches
 ```
 
+### Diagnóstico da geração de relatórios
+
+- Confirme a VPN corporativa e a disponibilidade de OpenSearch e Grafana para Flagship. Para Revolut, confira a rota pelo proxy definido em `REVOLUT_HTTP_PROXY`. Use `.env.example` para identificar as variáveis exigidas e mantenha seus valores fora dos logs.
+- Valide períodos, limiares e resultados com as [regras de Flagship](.agents/rules/flagship-dtw-policy.md) e [Revolut](.agents/rules/revolut-mip-policy.md). Use as flags `--date`, `--window` e `--output` da CLI ao reproduzir uma janela ou guardar o relatório.
+- Para a coleta de RDS no painel CloudWatch, prepare o Chromium com `.venv/bin/playwright install chromium`. Use `make report-flagship-fast` quando a coleta de RDS puder ser dispensada.
+
 ---
 
 ## Documentação Técnica e Governança
 
-- **Harness de Agentes Inteligentes**: Diretrizes e contratos para agentes e LLMs em [.agents/](.agents/) e [AGENTS.md](AGENTS.md).
+- **Harness de Agentes Inteligentes**: Regras do projeto e matriz de skills globais em [AGENTS.md](AGENTS.md).
 - **Catálogo de Workflows**: Especificação técnica de CI/CD e composite actions em [.github/workflows.md](.github/workflows.md).
 - **Linters e Git Hooks**: Especificação de Conventional Commits com escopo obrigatório (`<tipo>(<escopo>): <descrição>`) e hooks de qualidade em [linters/README.md](linters/README.md).
 - **Manual de Arquitetura e Guias**: Índice completo em [docs/README.md](docs/README.md).
