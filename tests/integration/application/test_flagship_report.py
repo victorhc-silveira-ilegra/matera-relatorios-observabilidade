@@ -31,6 +31,6 @@ def test_flagship_report_keeps_producer_errors_visible_with_stable_production() 
 
     rendered = format_flagship_report(data)
 
-    assert "**Serviço: cc-integration-event-routing-entry-producer**" in rendered
-    assert "**13:30–16:30 →** 36" in rendered
-    assert "🟢 **Produção (PRD):** Estável" in rendered
+    assert "Serviço: cc-integration-event-routing-entry-producer" in rendered
+    assert "13:30–16:30 → 36" in rendered
+    assert "🟢 Produção (PRD): Estável" in rendered

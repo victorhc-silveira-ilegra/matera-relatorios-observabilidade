@@ -68,26 +68,26 @@ def fmt_lag_block(lags: list[KafkaLag]) -> list[str]:
     relevant = [item for item in lags if item.lag > LAG_IGNORE_THRESHOLD]
     if not relevant:
         return []
-    lines = ["⚠️ **Lag Kafka**  "]
+    lines = ["**⚠️ Lag Kafka**  "]
     for idx, item in enumerate(relevant):
         if idx > 0:
             lines.append("")
-        lines.append(f"{lag_badge(item.lag)} **{fmt_num(item.lag)}**  ")
+        lines.append(f"{lag_badge(item.lag)} {fmt_num(item.lag)}  ")
         if item.group_id:
-            lines.append(f"**Tópico:** {item.topic}  ")
-            lines.append(f"**Grupo:** {item.group_id}")
+            lines.append(f"Tópico: {item.topic}  ")
+            lines.append(f"Grupo: {item.group_id}")
         else:
-            lines.append(f"**Tópico:** {item.topic}")
+            lines.append(f"Tópico: {item.topic}")
     return lines
 
 
 def fmt_restarts_block(title: str, restarts: list[PodRestart]) -> list[str]:
     """Renderiza o bloco de reinícios por pod."""
     if not restarts:
-        return [f"**{title}:** Sem ocorrências"]
-    lines = [f"🔄 **{title}**  "]
+        return [f"{title}: Sem ocorrências"]
+    lines = [f"**🔄 {title}**  "]
     for r in restarts:
-        lines.append(f"• **{r.pod}:** {int(round(r.restarts))} restarts  ")
+        lines.append(f"• {r.pod}: {int(round(r.restarts))} restarts  ")
     lines[-1] = lines[-1].rstrip()
     return lines
 
@@ -97,23 +97,23 @@ def format_flagship_report(data: FlagshipReportData) -> str:
     sep = "\n\n━━━━━━━━━━━━━━━━━━\n\n"
     sections: list[str] = []
 
-    sections.append(f"📊 **RELATÓRIO DTW — {data.date_label} às {data.hour_label}**")
-    sections.append("🏥 **SAÚDE DO DTW**")
+    sections.append(f"**📊 RELATÓRIO DTW — {data.date_label} às {data.hour_label}**")
+    sections.append("**🏥 SAÚDE DO DTW**")
 
     hml_logs = data.hml.logs
     hml_inc_txt = fmt_num(data.hml.incidents)
     hml_lines = [
-        "🔧 **AMBIENTE DE HOMOLOGAÇÃO (HML)**",
+        "**🔧 AMBIENTE DE HOMOLOGAÇÃO (HML)**",
         "",
-        "📄 **Logs**",
-        f"🟢 **INFO:** {hml_logs.pct('INFO'):.2f}%  ",
-        f"🟡 **WARN:** {hml_logs.pct('WARN'):.2f}%  ",
-        f"🔴 **ERROR:** {hml_logs.pct('ERROR'):.2f}%  ",
-        f"🔵 **DEBUG:** {hml_logs.pct('DEBUG'):.2f}%",
+        "📄 **Logs**  ",
+        f"🟢 **INFO**: {hml_logs.pct('INFO'):.2f}%  ",
+        f"🟡 **WARN**: {hml_logs.pct('WARN'):.2f}%  ",
+        f"🔴 **ERROR**: {hml_logs.pct('ERROR'):.2f}%  ",
+        f"🔵 **DEBUG**: {hml_logs.pct('DEBUG'):.2f}%",
         "",
-        "📊 **Outras Métricas**",
+        "**📊 Outras Métricas**",
         "",
-        f"**Incidentes (últimos 30 min):** {hml_inc_txt}{inc_badge(data.hml.incidents)}",
+        f"Incidentes (últimos 30 min): {hml_inc_txt}{inc_badge(data.hml.incidents)}",
     ]
     hml_lag_lines = fmt_lag_block(data.hml.lags)
     if hml_lag_lines:
@@ -125,25 +125,25 @@ def format_flagship_report(data: FlagshipReportData) -> str:
     prd_err_count = fmt_int(prd_logs.count("ERROR"))
     prd_inc_txt = fmt_num(data.prd.incidents)
 
-    routing_lines = [f"**{wc.window_label} →** {fmt_int(wc.count)}  " for wc in data.prd.routing_errors_by_window]
+    routing_lines = [f"{wc.window_label} → {fmt_int(wc.count)}  " for wc in data.prd.routing_errors_by_window]
     if routing_lines:
         routing_lines[-1] = routing_lines[-1].rstrip()
 
     prd_lines = [
-        "🚀 **AMBIENTE DE PRODUÇÃO (PRD)**",
+        "**🚀 AMBIENTE DE PRODUÇÃO (PRD)**",
         "",
-        "📄 **Logs**",
-        f"🟢 **INFO:** {prd_logs.pct('INFO'):.2f}%  ",
-        f"🟡 **WARN:** {prd_logs.pct('WARN'):.2f}%  ",
-        f"🔴 **ERROR:** {prd_logs.pct('ERROR'):.2f}% *({prd_err_count})*",
+        "📄 **Logs**  ",
+        f"🟢 **INFO**: {prd_logs.pct('INFO'):.2f}%  ",
+        f"🟡 **WARN**: {prd_logs.pct('WARN'):.2f}%  ",
+        f"🔴 **ERROR**: {prd_logs.pct('ERROR'):.2f}% ({prd_err_count})",
         "",
-        "🛑 **LOGS DE ERRO**",
-        "**Serviço: cc-integration-event-routing-entry-producer**  ",
+        "**🛑 LOGS DE ERRO**  ",
+        "Serviço: cc-integration-event-routing-entry-producer  ",
         *routing_lines,
         "",
-        "📊 **Outras Métricas**",
+        "**📊 Outras Métricas**",
         "",
-        f"**Incidentes (últimos 30 min):** {prd_inc_txt}{inc_badge(data.prd.incidents)}",
+        f"Incidentes (últimos 30 min): {prd_inc_txt}{inc_badge(data.prd.incidents)}",
     ]
     prd_lag_lines = fmt_lag_block(data.prd.lags)
     if prd_lag_lines:
@@ -166,13 +166,13 @@ def format_flagship_report(data: FlagshipReportData) -> str:
     else:
         saga_5m_emoji = "🟢"
     saga_lines = [
-        "🔄 **INTEGRAÇÃO SAGA**",
-        f"**Total de integrações:** {fmt_int(saga_total)} {saga_total_emoji}  ",
-        f"**Integrações acima de 5 min:** {fmt_int(saga_5m)} {saga_5m_emoji}",
+        "**🔄 INTEGRAÇÃO SAGA**  ",
+        f"Total de integrações: {fmt_int(saga_total)} {saga_total_emoji}  ",
+        f"Integrações acima de 5 min: {fmt_int(saga_5m)} {saga_5m_emoji}",
     ]
     sections.append("\n".join(saga_lines))
 
-    api_lines = [f"**{wc.window_label} →** {fmt_int(wc.count)} hits  " for wc in data.prd.api_hits_by_window]
+    api_lines = [f"{wc.window_label} → {fmt_int(wc.count)} hits  " for wc in data.prd.api_hits_by_window]
     if api_lines:
         api_lines[-1] = api_lines[-1].rstrip()
 
@@ -181,29 +181,29 @@ def format_flagship_report(data: FlagshipReportData) -> str:
 
     polling_badge = polling_processed_badge(data.prd.polling_processed)
     dados_lines = [
-        "🗃️ **MONITORAMENTO DE DADOS**",
+        "**🗃️ MONITORAMENTO DE DADOS**",
         "",
-        "📥 **Tabela DTW_TR_POLLING_ENTRY**",
-        f"**Registros PROCESSED:** {fmt_int(data.prd.polling_processed)} {polling_badge}  ",
-        f"**Total de registros:** {fmt_int(data.prd.polling_total)} {polling_emoji}",
+        "**📥 Tabela DTW_TR_POLLING_ENTRY**  ",
+        f"Registros PROCESSED: {fmt_int(data.prd.polling_processed)} {polling_badge}  ",
+        f"Total de registros: {fmt_int(data.prd.polling_total)} {polling_emoji}",
     ]
     if data.prd.polling_partitions:
         parts_txt = ", ".join(str(p) for p in data.prd.polling_partitions)
         dados_lines[-1] = f"{dados_lines[-1]}  "
-        dados_lines.append(f"**Partição em uso:** {parts_txt}")
+        dados_lines.append(f"Partição em uso: {parts_txt}")
     dados_lines.extend(
         [
             "",
-            "📈 **API Hits — dtw-transaction-api**",
+            "**📈 API Hits — dtw-transaction-api**  ",
             *api_lines,
         ]
     )
     sections.append("\n".join(dados_lines))
 
     rds_lines = [
-        "🧠 **RDS — CPU UTILIZATION**",
+        "**🧠 RDS — CPU UTILIZATION**",
         "",
-        f"⏱️ **{data.window_label} (picos ≥ 90%)**  ",
+        f"⏱️ {data.window_label} (picos ≥ 90%)  ",
     ]
     if data.rds.error:
         rds_lines.append(f"Erro na coleta: {data.rds.error}")
@@ -215,25 +215,25 @@ def format_flagship_report(data: FlagshipReportData) -> str:
                 or (inst.current_pct is not None and inst.current_pct >= RDS_CPU_CRITICAL_PCT)
                 else "🟡"
             )
-            rds_lines.append(f"**{inst.name}:** {inst.peak_pct:.3f}% {peak_emoji}  ")
+            rds_lines.append(f"{inst.name}: {inst.peak_pct:.3f}% {peak_emoji}  ")
         rds_lines[-1] = rds_lines[-1].rstrip()
     else:
-        rds_lines.append("**Sem ocorrências**")
+        rds_lines.append("Sem ocorrências")
 
-    rds_lines.extend(["", "📉 **CONSUMO ATUAL**"])
+    rds_lines.extend(["", "**📉 CONSUMO ATUAL**  "])
     if data.rds.instances:
         for inst in data.rds.instances:
             val_txt = f"{inst.current_pct:.3f}%" if inst.current_pct is not None else "No Data"
-            rds_lines.append(f"**{inst.name}:** {val_txt}  ")
+            rds_lines.append(f"{inst.name}: {val_txt}  ")
         rds_lines[-1] = rds_lines[-1].rstrip()
     else:
         rds_lines.append("Sem dados disponíveis")
     sections.append("\n".join(rds_lines))
 
     chamados_lines = [
-        "🧾 **CHAMADOS EM ANDAMENTO**",
-        f"🔹 **HML:** {data.chamados_hml}  ",
-        f"🔹 **PRD:** {data.chamados_prd}",
+        "**🧾 CHAMADOS EM ANDAMENTO**  ",
+        f"🔹 HML: {data.chamados_hml}  ",
+        f"🔹 PRD: {data.chamados_prd}",
     ]
     sections.append("\n".join(chamados_lines))
 
@@ -241,14 +241,14 @@ def format_flagship_report(data: FlagshipReportData) -> str:
     hml_status = evaluate_hml_status(data)
 
     status_lines = [
-        "📌 **STATUS DOS AMBIENTES**",
-        f"{prd_status.level.badge} **Produção (PRD):** {prd_status.level.text}  ",
-        f"{hml_status.level.badge} **Homologação (HML):** {hml_status.level.text}",
+        "**📌 STATUS DOS AMBIENTES**  ",
+        f"{prd_status.level.badge} Produção (PRD): {prd_status.level.text}  ",
+        f"{hml_status.level.badge} Homologação (HML): {hml_status.level.text}",
     ]
     sections.append("\n".join(status_lines))
 
     if data.collection_warnings:
-        warn_lines = ["⚠️ **AVISOS DE COLETA**", *[f"• {w}  " for w in data.collection_warnings]]
+        warn_lines = ["**⚠️ AVISOS DE COLETA**  ", *[f"• {w}  " for w in data.collection_warnings]]
         warn_lines[-1] = warn_lines[-1].rstrip()
         sections.append("\n".join(warn_lines))
 

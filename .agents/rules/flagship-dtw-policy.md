@@ -65,7 +65,7 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
   - Tabela Polling com volume critico (`PROCESSED >= 10.500.000` ou `total pendente >= 80`).
   - RDS CPU com pico sustentado (`>= 3` pontos `>= 90%` na janela ou consumo atual `>= 90%`).
 - **🟡 Atencao**:
-  - `5% <= ERROR < 20%` ou `WARN >= 20%`.
+  - `5% <= ERROR < 20%` ou `WARN >= 50%`.
   - API hits de erro na janela atual (`api_hits >= 10`).
   - Restarts pontuais (`0 < restarts < 3.0`).
   - SAGA com integracoes acima de 5 min (`1 <= acima_5m < 100`) ou fila acumulada em atencao (`2000 <= total < 10000`).
@@ -83,6 +83,6 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
 
 ## 4. Formatacao Visual e Integridade de Emojis
 - O relatorio Flagship e consumido no **Google Chat**.
-- Negrito utiliza markdown padrao com asteriscos duplos (`**texto**`).
-- O uso de asterisco duplo protege a integridade dos emojis Unicode (evitando corrupcao de caracteres multibyte no composer web do Google Chat).
-- Destaques secundarios e contagens utilizam parenteses com asterisco simples `*(texto)*`.
+- O [modelo Markdown](../../docs/template-relatorio-flagship.md) define a apresentação.
+- Títulos e subtítulos incluem o emoji dentro do negrito. Em `📄 **Logs**`, o emoji fica antes do negrito.
+- Nas linhas de log, o negrito cobre o nível (`🟡 **WARN**: 4.28%`). Métricas, contagens, chamados e os estados de PRD e HML usam texto simples.

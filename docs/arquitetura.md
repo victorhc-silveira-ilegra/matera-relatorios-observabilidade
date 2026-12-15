@@ -42,6 +42,7 @@ flowchart TD
    - Objeto de valor `TimeWindow` e resolucao das janelas oficiais do fuso `America/Sao_Paulo`.
    - Motor de classificacao de saude (`evaluate_prd_status`, `evaluate_hml_status`) e limiares operacionais deterministas.
    - Na Flagship, a contagem de erros do producer de roteamento por janela e exibida como indicador informativo no relatorio. O percentual geral de logs `ERROR` continua sendo avaliado para classificar PRD.
+   - Na Flagship, logs `WARN` acionam o status **Atenção** em PRD a partir de 50% dos logs da janela, inclusive.
    - Formatadores canonicos dos relatorios (`format_flagship_report`, `format_revolut_report`).
    - Isolamento total de I/O, rede, subprocessos e telemetria.
 
