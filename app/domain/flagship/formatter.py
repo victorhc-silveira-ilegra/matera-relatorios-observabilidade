@@ -15,6 +15,7 @@ from app.domain.flagship.status import (
     SAGA_ABOVE_5M_WARNING_THRESHOLD,
     SAGA_CRITICAL_THRESHOLD,
     SAGA_WARNING_THRESHOLD,
+    EnvironmentStatus,
     evaluate_hml_status,
     evaluate_prd_status,
 )
@@ -83,13 +84,22 @@ def fmt_lag_block(lags: list[KafkaLag]) -> list[str]:
 
 def fmt_restarts_block(title: str, restarts: list[PodRestart]) -> list[str]:
     """Renderiza o bloco de reinícios por pod."""
-    if not restarts:
+    visible = [r for r in restarts if int(round(r.restarts)) > 0]
+    if not visible:
         return [f"{title}: Sem ocorrências"]
     lines = [f"**🔄 {title}**  "]
-    for r in restarts:
+    for r in visible:
         lines.append(f"• {r.pod}: {int(round(r.restarts))} restarts  ")
     lines[-1] = lines[-1].rstrip()
     return lines
+
+
+def fmt_status_line(env_label: str, status: EnvironmentStatus) -> str:
+    """Renderiza a linha de status de um ambiente com a descrição das métricas."""
+    base = f"{status.level.badge} {env_label}: {status.level.text}"
+    if not status.reasons:
+        return base
+    return f"{base} — *{'; '.join(status.reasons)}*"
 
 
 def format_flagship_report(data: FlagshipReportData) -> str:
@@ -242,8 +252,8 @@ def format_flagship_report(data: FlagshipReportData) -> str:
 
     status_lines = [
         "**📌 STATUS DOS AMBIENTES**  ",
-        f"{prd_status.level.badge} Produção (PRD): {prd_status.level.text}  ",
-        f"{hml_status.level.badge} Homologação (HML): {hml_status.level.text}",
+        f"{fmt_status_line('Produção (PRD)', prd_status)}  ",
+        fmt_status_line("Homologação (HML)", hml_status),
     ]
     sections.append("\n".join(status_lines))
 

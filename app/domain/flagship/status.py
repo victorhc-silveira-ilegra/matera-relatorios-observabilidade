@@ -9,6 +9,7 @@ LAG_IGNORE_THRESHOLD = 10.0
 LAG_WARNING_THRESHOLD = 500.0
 LAG_CRITICAL_THRESHOLD = 1000.0
 INCIDENT_WARNING_THRESHOLD = 50.0
+RESTART_WARNING_THRESHOLD = 2.0
 RESTART_CRITICAL_THRESHOLD = 3.0
 POLLING_CRITICAL_THRESHOLD = 80
 POLLING_PROCESSED_WARNING_THRESHOLD = 8_500_000
@@ -98,7 +99,7 @@ def evaluate_prd_status(data: FlagshipReportData) -> EnvironmentStatus:
     max_restarts = max((r.restarts for r in prd.restarts), default=0.0)
     if max_restarts >= RESTART_CRITICAL_THRESHOLD:
         critical_reasons.append(f"Crash loop em pod (restarts={max_restarts:.2f})")
-    elif max_restarts > 0:
+    elif max_restarts >= RESTART_WARNING_THRESHOLD:
         warning_reasons.append(f"Restarts pontuais de pods ({max_restarts:.2f})")
 
     if prd.saga_above_5m and prd.saga_above_5m >= SAGA_ABOVE_5M_CRITICAL_THRESHOLD:
@@ -146,7 +147,7 @@ def evaluate_hml_status(data: FlagshipReportData) -> EnvironmentStatus:
     max_restarts = max((r.restarts for r in hml.restarts), default=0.0)
     if max_restarts >= RESTART_CRITICAL_THRESHOLD:
         warning_reasons.append(f"Crash loop em pod ({max_restarts:.2f})")
-    elif max_restarts > 0:
+    elif max_restarts >= RESTART_WARNING_THRESHOLD:
         warning_reasons.append(f"Restarts pontuais de pods ({max_restarts:.2f})")
 
     if has_active_ticket(data.chamados_hml):
