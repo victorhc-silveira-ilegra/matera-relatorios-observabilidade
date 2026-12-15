@@ -67,7 +67,7 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
 - **🟡 Atencao**:
   - `5% <= ERROR < 20%` ou `WARN >= 50%`.
   - API hits de erro na janela atual (`api_hits >= 10`).
-  - Restarts pontuais (`0 < restarts < 3.0`).
+  - Restarts pontuais (`2.0 <= restarts < 3.0`).
   - SAGA com integracoes acima de 5 min (`1 <= acima_5m < 100`) ou fila acumulada em atencao (`2000 <= total < 10000`).
   - Tabela Polling com volume elevado (`8.500.000 <= PROCESSED < 10.500.000`).
   - RDS CPU com pico pontual (`1 <= pontos < 3`).
@@ -76,7 +76,7 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
 
 ### Homologacao (HML)
 - **🔴 Instavel**: Nao aplicavel por metricas automaticas de HML (erros de log, lag e incidentes nao caracterizam instabilidade).
-- **🟡 Atencao**: Restarts de pods (`restarts > 0`) ou chamados ativos em HML.
+- **🟡 Atencao**: Restarts de pods (`restarts >= 2.0`) ou chamados ativos em HML.
 - **🟢 Estavel**: Operacao normal.
 
 ---

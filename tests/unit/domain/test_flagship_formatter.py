@@ -1,4 +1,4 @@
-from app.domain.flagship.formatter import fmt_int, fmt_num, format_flagship_report, lag_badge
+from app.domain.flagship.formatter import fmt_int, fmt_num, fmt_restarts_block, format_flagship_report, lag_badge
 from app.domain.flagship.models import (
     FlagshipReportData,
     HmlMetrics,
@@ -20,6 +20,7 @@ def test_fmt_helpers() -> None:
     assert lag_badge(50.0) == "🟢"
     assert lag_badge(500.0) == "🟡"
     assert lag_badge(1000.0) == "🔴"
+    assert fmt_restarts_block("Restarts", [PodRestart("pod-noise", 0.4)]) == ["Restarts: Sem ocorrências"]
 
 
 def test_format_report_matches_template() -> None:
@@ -76,7 +77,8 @@ def test_format_report_matches_template() -> None:
     assert "conciliation-1: No Data" in rendered
     assert "⏱️ 13:30–16:30 (picos ≥ 90%)  \nSem ocorrências" in rendered
     assert "🟢 Produção (PRD): Estável" in rendered
-    assert "🟡 Homologação (HML): Atenção" in rendered
+    assert "🟢 Produção (PRD): Estável —" not in rendered
+    assert "🟡 Homologação (HML): Atenção — *Restarts pontuais de pods (2.96)*" in rendered
 
 
 def test_format_report_variants() -> None:
@@ -150,3 +152,7 @@ def test_format_report_variants() -> None:
     assert "Registros PROCESSED: 11.000.000 🔴" in rendered_err
     assert "Total de integrações: 10.000 🔴" in rendered_err
     assert "Integrações acima de 5 min: 100 🔴" in rendered_err
+    assert (
+        "🔴 Produção (PRD): Instável — *SAGA > 5 min (100); Fila SAGA crítica (10000); "
+        "Volume crítico DTW_TR_POLLING_ENTRY (11000000)*"
+    ) in rendered_err

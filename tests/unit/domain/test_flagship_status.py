@@ -84,8 +84,12 @@ def test_prd_warning_branches() -> None:
     assert evaluate_prd_status(d3).level is HealthLevel.WARNING
 
     d4 = _healthy_report()
-    d4.prd.restarts = [PodRestart("pod-x", 1.5)]
+    d4.prd.restarts = [PodRestart("pod-x", 2.0)]
     assert evaluate_prd_status(d4).level is HealthLevel.WARNING
+
+    d4_single = _healthy_report()
+    d4_single.prd.restarts = [PodRestart("dtw-transaction-transaction-schedule-job-29956020-m79xc", 1.0)]
+    assert evaluate_prd_status(d4_single).level is HealthLevel.STABLE
 
     d5 = _healthy_report()
     d5.prd.logs = LogDistribution(total=100, counts={"INFO": 95, "ERROR": 5})
@@ -149,7 +153,11 @@ def test_hml_warning_and_critical_branches() -> None:
 
     d_hml_rst_low = _healthy_report()
     d_hml_rst_low.hml.restarts = [PodRestart("pod-h", 1.0)]
-    assert evaluate_hml_status(d_hml_rst_low).level is HealthLevel.WARNING
+    assert evaluate_hml_status(d_hml_rst_low).level is HealthLevel.STABLE
+
+    d_hml_rst_warn = _healthy_report()
+    d_hml_rst_warn.hml.restarts = [PodRestart("pod-h", 2.0)]
+    assert evaluate_hml_status(d_hml_rst_warn).level is HealthLevel.WARNING
 
     d_ticket = _healthy_report()
     d_ticket.chamados_hml = "INC-1234"
