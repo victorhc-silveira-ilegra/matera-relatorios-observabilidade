@@ -13,6 +13,7 @@ Indice mestre da documentacao viva, contratos arquiteturais e especificacoes tec
 | [engineering-python.md](engineering-python.md) | Diretrizes de estilo, padroes de codificacao Python 3.13, tipagem estrita com mypy e gestao de dependencias. |
 | [engineering-logging.md](engineering-logging.md) | Padroes de telemetria semantica, catalogo de eventos, higienizacao de dados e pacote modular de logging. |
 | [devops.md](devops.md) | Matriz de qualidade de 5 estagios deterministas, esteira de CI/CD do GitHub Actions, git-hooks e Makefile. |
+| [template-relatorio-flagship.md](template-relatorio-flagship.md) | Formato Markdown do relatório Flagship (DTW). |
 | [CHANGELOG.md](CHANGELOG.md) | Historico padronizado de releases semanticas e notas de versao. |
 
 ---

@@ -1,3 +1,4 @@
+import pytest
 from app.domain.flagship.models import (
     FlagshipReportData,
     HmlMetrics,
@@ -57,6 +58,17 @@ def test_prd_producer_errors_alone_keep_environment_stable() -> None:
     assert evaluate_prd_status(data).level is HealthLevel.STABLE
 
 
+@pytest.mark.parametrize(
+    ("warn_count", "expected_level"),
+    [(428, HealthLevel.STABLE), (4999, HealthLevel.STABLE), (5000, HealthLevel.WARNING)],
+)
+def test_prd_warn_threshold(warn_count: int, expected_level: HealthLevel) -> None:
+    data = _healthy_report()
+    data.prd.logs = LogDistribution(total=10000, counts={"INFO": 10000 - warn_count, "WARN": warn_count})
+
+    assert evaluate_prd_status(data).level is expected_level
+
+
 def test_prd_warning_branches() -> None:
     d0 = _healthy_report()
     d0.prd.lags = [KafkaLag("topic-a", "grp-a", 19699.0)]
@@ -76,7 +88,7 @@ def test_prd_warning_branches() -> None:
     assert evaluate_prd_status(d4).level is HealthLevel.WARNING
 
     d5 = _healthy_report()
-    d5.prd.logs = LogDistribution(total=100, counts={"INFO": 70, "WARN": 25, "ERROR": 5})
+    d5.prd.logs = LogDistribution(total=100, counts={"INFO": 95, "ERROR": 5})
     assert evaluate_prd_status(d5).level is HealthLevel.WARNING
 
     d6 = _healthy_report()
