@@ -168,7 +168,7 @@ def format_revolut_report(data: RevolutReportData) -> str:
 
     restart_lines: list[str] = (
         [
-            f"• **{r.pod}:** {int(round(r.restarts))} restarts "
+            f"• {r.pod}: {int(round(r.restarts))} restarts "
             f"{threshold_badge(r.restarts, RESTART_WARNING_THRESHOLD, RESTART_CRITICAL_THRESHOLD)}"
             for r in data.restarts
         ]
@@ -177,7 +177,7 @@ def format_revolut_report(data: RevolutReportData) -> str:
     )
     http_5xx_lines: list[str] = (
         [
-            f"• **{e.service}:** {fmt_int_br(e.count)} "
+            f"• {e.service}: {fmt_int_br(e.count)} "
             f"{threshold_badge(e.count, HTTP_5XX_WARNING_THRESHOLD, HTTP_5XX_CRITICAL_THRESHOLD)}"
             for e in data.http_5xx_errors
         ]
@@ -218,26 +218,26 @@ def format_revolut_report(data: RevolutReportData) -> str:
             slot_rows.append(f"{slot}  {badge}         {crit:<19} Não")
             if details:
                 formatted_details = " | ".join(f"{item} 🔴" for item in details)
-                detail_lines.append(f"• **{slot}:** {formatted_details}")
+                detail_lines.append(f"• {slot}: {formatted_details}")
         else:
             slot_rows.append(slot)
 
     lines = [
-        "📊 **Relatório - Observabilidade | Revolut**",
-        f"📅 **Data:** {data.date_full}",
-        f"👤 **Responsável:** {data.responsavel}",
-        "🧩 **Aplicação:** MIP",
-        "🌍 **Ambiente:** Produção",
-        "☁️ **Cloud Provider:** AWS",
-        f"⏰ **Período:** {data.period_label}",
+        "**📊 Relatório - Observabilidade | Revolut**",
+        f"📅 Data: {data.date_full}",
+        f"👤 Responsável: {data.responsavel}",
+        "🧩 Aplicação: MIP",
+        "🌍 Ambiente: Produção",
+        "☁️ Cloud Provider: AWS",
+        f"⏰ Período: {data.period_label}",
         "",
         "**Status Geral do Ambiente**",
         evaluation.status_line,
         "",
-        "📌 **Eventos Identificados**",
+        "**📌 Eventos Identificados**",
         evaluation.eventos_line,
         "",
-        "⚡ **Tempos de Processamento PIX**",
+        "**⚡ Tempos de Processamento PIX**",
         "Métrica     Pagador         Recebedor",
         f"P50         {fmt_duration(pag_p50)} {pag_p50_badge:<6}   {fmt_duration(rec_p50)} {rec_p50_badge}",
         f"P95         {fmt_duration(pag_p95)} {pag_p95_badge:<6}   {fmt_duration(rec_p95)} {rec_p95_badge}",
@@ -245,48 +245,48 @@ def format_revolut_report(data: RevolutReportData) -> str:
         f"(Observação: Latência do Pagador apresentou P50 em {fmt_duration(pag_p50)} e P95 em {fmt_duration(pag_p95)}. "
         f"No Recebedor, o P50 registrou {fmt_duration(rec_p50)} e o P95 manteve-se em {fmt_duration(rec_p95)}.)",
         "",
-        "💰 **PIXs recebidos Recebedor (aproximado)**",
+        "**💰 PIXs recebidos Recebedor (aproximado)**",
         *rec_lines,
         "",
-        "💰 **PIXs recebidos Pagador (aproximado)**",
+        "**💰 PIXs recebidos Pagador (aproximado)**",
         *pag_lines,
         "",
         "**Quantidade de Erros nos Logs (últimos 15m)**",
-        "🔴 **Com Erros:**",
+        "🔴 **Com Erros**:",
         *with_err_lines,
         "",
-        "✅ **Sem Erros:**",
+        "✅ **Sem Erros**:",
         *without_err_lines,
         "",
-        "🔄 **Restarts de Pods**",
+        "**🔄 Restarts de Pods**",
         *restart_lines,
         "",
-        "🌐 **Erros HTTP 5XX**",
+        "**🌐 Erros HTTP 5XX**",
         *http_5xx_lines,
         "",
-        "📊 **Resumo:**",
-        f"**Total de serviços analisados:** {total_services}",
-        f"**Serviços com erro:** {err_count}",
-        f"**Serviços sem erro:** {ok_count}",
+        "**📊 Resumo**:",
+        f"Total de serviços analisados: {total_services}",
+        f"Serviços com erro: {err_count}",
+        f"Serviços sem erro: {ok_count}",
         "",
-        "🛠️ **Comentários Técnicos**",
+        "**🛠️ Comentários Técnicos**",
         f"Acompanhamento contínuo. {'Normalização total nos logs' if err_count == 0 else 'Atenção aos logs de erro'}, "
         f"com os {total_services} serviços do SPI analisados. Registrado volume de {fmt_int_br(latest_rec)} transações "
         f"no Recebedor e {fmt_int_br(latest_pag)} no Pagador na janela {data.period_label}, mantendo o acompanhamento "
         "das latências (P50 e P95).",
         "",
-        "📞 **Chamados Acompanhados**",
+        "**📞 Chamados Acompanhados**",
         data.chamados,
         "",
-        "📊 **Status por Horário**",
+        "**📊 Status por Horário**",
         "Horário          Status    Eventos Críticos    Intervenção Manual",
         *slot_rows,
-        *(["", "🔎 **Detalhes dos Eventos Críticos**", *detail_lines] if detail_lines else []),
+        *(["", "**🔎 Detalhes dos Eventos Críticos**", *detail_lines] if detail_lines else []),
         "",
-        "📌 **Notas Finais**",
+        "**📌 Notas Finais**",
         f"Nenhum incidente reportado por clientes. A próxima análise está prevista para {data.next_analysis_label}.",
         *(
-            ["", "⚠️ **Avisos de Coleta**", *[f"• {w}" for w in data.collection_warnings]]
+            ["", "**⚠️ Avisos de Coleta**", *[f"• {w}" for w in data.collection_warnings]]
             if data.collection_warnings
             else []
         ),
