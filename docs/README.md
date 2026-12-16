@@ -14,6 +14,7 @@ Indice mestre da documentacao viva, contratos arquiteturais e especificacoes tec
 | [engineering-logging.md](engineering-logging.md) | Padroes de telemetria semantica, catalogo de eventos, higienizacao de dados e pacote modular de logging. |
 | [devops.md](devops.md) | Matriz de qualidade de 5 estagios deterministas, esteira de CI/CD do GitHub Actions, git-hooks e Makefile. |
 | [template-relatorio-flagship.md](template-relatorio-flagship.md) | Formato Markdown do relatório Flagship (DTW). |
+| [template-relatorio-revolut.md](template-relatorio-revolut.md) | Formato Markdown do relatório Revolut (MIP). |
 | [CHANGELOG.md](CHANGELOG.md) | Historico padronizado de releases semanticas e notas de versao. |
 
 ---
