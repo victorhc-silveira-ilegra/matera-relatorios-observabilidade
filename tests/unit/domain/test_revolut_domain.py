@@ -64,7 +64,12 @@ def test_format_revolut_report_healthy() -> None:
     )
 
     rendered = format_revolut_report(data)
-    assert "📊 **Relatório - Observabilidade | Revolut**" in rendered
+    assert "**📊 Relatório - Observabilidade | Revolut**" in rendered
+    assert "📅 Data: 11/11/2026" in rendered
+    assert "**⚡ Tempos de Processamento PIX**" in rendered
+    assert "🔴 **Com Erros**:\nSem erros" in rendered
+    assert "✅ **Sem Erros**:" in rendered
+    assert "**📊 Resumo**:\nTotal de serviços analisados: 2" in rendered
     assert "Ambiente estável ✅" in rendered
     assert "254.18ms ✅" in rendered
     assert "1.375s ✅" in rendered
@@ -103,7 +108,7 @@ def test_format_revolut_report_warning_and_critical() -> None:
     assert "Ambiente em atenção 🟡" in rendered_service_warn
     assert "Identificados 1 serviço(s) com erros nos logs em acompanhamento contínuo." in rendered_service_warn
     assert "13:30h - 16:30h  🟡         1                   Não" in rendered_service_warn
-    assert "• **13:30h - 16:30h:** spi-dispute: 223.7 🔴" in rendered_service_warn
+    assert "• 13:30h - 16:30h: spi-dispute: 223.7 🔴" in rendered_service_warn
 
     crit_data = RevolutReportData(
         date_full="12/11/2026",
@@ -150,10 +155,10 @@ def test_format_revolut_report_warning_and_critical() -> None:
     assert "08:30h - 10:30h  🔴         1                   Não" in rendered_rec_crit
     assert "10:30h - 13:30h  🔴         1                   Não" in rendered_rec_crit
     assert "13:30h - 16:30h  🔴         2                   Não" in rendered_rec_crit
-    assert "🔎 **Detalhes dos Eventos Críticos**" in rendered_rec_crit
-    assert "• **08:30h - 10:30h:** Recebedor P50: 1.362s 🔴" in rendered_rec_crit
-    assert "• **10:30h - 13:30h:** Recebedor P50: 1.380s 🔴" in rendered_rec_crit
-    assert "• **13:30h - 16:30h:** Recebedor P50: 1.400s 🔴 | Recebedor P95: 2.468s 🔴" in rendered_rec_crit
+    assert "**🔎 Detalhes dos Eventos Críticos**" in rendered_rec_crit
+    assert "• 08:30h - 10:30h: Recebedor P50: 1.362s 🔴" in rendered_rec_crit
+    assert "• 10:30h - 13:30h: Recebedor P50: 1.380s 🔴" in rendered_rec_crit
+    assert "• 13:30h - 16:30h: Recebedor P50: 1.400s 🔴 | Recebedor P95: 2.468s 🔴" in rendered_rec_crit
 
     recebedor_warn_data = RevolutReportData(
         date_full="23/11/2026",
@@ -183,14 +188,14 @@ def test_format_revolut_report_warning_and_critical() -> None:
         collection_warnings=["Não foi possível gerar dashboard de Logs SPI no cliente Revolut por timeout."],
     )
     rendered_r5 = format_revolut_report(restarts_5xx_data)
-    assert "⚠️ **Avisos de Coleta**" in rendered_r5
+    assert "**⚠️ Avisos de Coleta**" in rendered_r5
     assert "• Não foi possível gerar dashboard de Logs SPI no cliente Revolut por timeout." in rendered_r5
-    assert "• **spi-main-abc:** 3 restarts 🔴" in rendered_r5
-    assert "• **spi-msg-xyz:** 1 restarts 🟢" in rendered_r5
-    assert "• **spi-main:** 85 🔴" in rendered_r5
-    assert "• **spi-qrcodes1:** 5 🟢" in rendered_r5
+    assert "• spi-main-abc: 3 restarts 🔴" in rendered_r5
+    assert "• spi-msg-xyz: 1 restarts 🟢" in rendered_r5
+    assert "• spi-main: 85 🔴" in rendered_r5
+    assert "• spi-qrcodes1: 5 🟢" in rendered_r5
     assert "08:30h - 10:30h  🔴         2                   Não" in rendered_r5
-    assert "• **08:30h - 10:30h:** spi-main-abc restarts: 3 🔴 | spi-main 5XX: 85 🔴" in rendered_r5
+    assert "• 08:30h - 10:30h: spi-main-abc restarts: 3 🔴 | spi-main 5XX: 85 🔴" in rendered_r5
 
     minor_noise_data = RevolutReportData(
         date_full="03/12/2026",
@@ -205,7 +210,7 @@ def test_format_revolut_report_warning_and_critical() -> None:
     )
     rendered_minor = format_revolut_report(minor_noise_data)
     assert "Ambiente estável ✅" in rendered_minor
-    assert "• **spi-auto-pix-messenger:** 1 🟢" in rendered_minor
+    assert "• spi-auto-pix-messenger: 1 🟢" in rendered_minor
 
     mid_warn_data = RevolutReportData(
         date_full="03/12/2026",
@@ -220,5 +225,5 @@ def test_format_revolut_report_warning_and_critical() -> None:
     )
     rendered_mid = format_revolut_report(mid_warn_data)
     assert "Ambiente em atenção 🟡" in rendered_mid
-    assert "• **spi-msg-xyz:** 2 restarts 🟡" in rendered_mid
-    assert "• **spi-auto-pix-messenger:** 15 🟡" in rendered_mid
+    assert "• spi-msg-xyz: 2 restarts 🟡" in rendered_mid
+    assert "• spi-auto-pix-messenger: 15 🟡" in rendered_mid
