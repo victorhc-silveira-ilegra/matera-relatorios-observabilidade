@@ -34,18 +34,87 @@ jobs:
           printf 'patch-only=%s\n' "$patch_only" >> "$GITHUB_OUTPUT"
 
   auto-merge:
-    name: Habilitar auto-merge
+    name: Integrar patch aprovado
     needs: metadata
     if: needs.metadata.outputs.patch-only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: dependabot-merge-${{ github.event.pull_request.number }}
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      merge-sha: ${{ steps.merge.outputs.merge-sha }}
+    steps:
+      - name: Aguardar as regras da main e integrar a revisão validada
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          for ((attempt = 0; attempt < 120; attempt++)); do
+            pr=$(gh api "$endpoint")
+            if [[ "$(jq -r '.head.sha' <<< "$pr")" != "$PR_HEAD_SHA" ]]; then
+              echo 'A revisão mudou. O evento de atualização vai reclassificar o PR.'
+              exit 0
+            fi
+            if [[ "$(jq -r '.merged' <<< "$pr")" == true ]]; then
+              if [[ "$(jq -r '.merged_by.login' <<< "$pr")" == 'github-actions[bot]' ]]; then
+                merge_sha=$(jq -er '.merge_commit_sha' <<< "$pr")
+                printf 'merge-sha=%s\n' "$merge_sha" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            if [[ "$(jq -r '.state' <<< "$pr")" != open ||
+                  "$(jq -r '.base.ref' <<< "$pr")" != main ||
+                  "$(jq -r '.draft' <<< "$pr")" == true ]]; then
+              exit 0
+            fi
+
+            merge_state=$(gh pr view "$PR_URL" --json mergeStateStatus --jq .mergeStateStatus)
+            case "$merge_state" in
+              CLEAN|UNSTABLE)
+                if checks=$(gh pr checks "$PR_URL" --required --json bucket \
+                  --jq 'length > 0 and all(.[]; .bucket == "pass")') && [[ "$checks" == true ]]; then
+                  merge_sha=$(gh api --method PUT "$endpoint/merge" \
+                    -f sha="$PR_HEAD_SHA" -f merge_method=rebase \
+                    --jq 'select(.merged == true) | .sha')
+                  test -n "$merge_sha"
+                  printf 'merge-sha=%s\n' "$merge_sha" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                ;;
+              BEHIND|DIRTY)
+                echo 'O PR precisa ser atualizado. Um novo evento vai validar a próxima revisão.'
+                exit 0
+                ;;
+            esac
+            sleep 10
+          done
+          echo 'O PR não ficou apto para merge dentro do tempo de espera.' >&2
+          exit 1
+
+  main-ci:
+    name: Disparar CI/CD da main
+    needs: auto-merge
+    if: needs.auto-merge.outputs.merge-sha != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: write
     steps:
-      - name: Programar merge após as verificações da main
+      - name: Solicitar o pipeline após o merge confirmado
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: gh pr merge --auto --rebase --match-head-commit "$PR_HEAD_SHA" "$PR_URL"
+          MERGE_SHA: ${{ needs.auto-merge.outputs.merge-sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          jq -n --arg merge "$MERGE_SHA" --arg base "$BASE_SHA" \
+            '{event_type: "dependabot-patch-merged", client_payload: {merge_sha: $merge, base_sha: $base}}' |
+            gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input -

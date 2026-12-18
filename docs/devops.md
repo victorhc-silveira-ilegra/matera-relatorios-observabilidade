@@ -16,7 +16,7 @@ O Makefile, os hooks e os jobs de Python, GitHub e Scripts usam o mesmo orquestr
 | `make app-gate AREA=python STAGE=test` | Testes e cobertura de 100% na área selecionada |
 | `make app-ci` | Lint, Validate, Segurança, Testes e Build |
 
-No GitHub Actions, Commitlint valida as mensagens em ordem e bloqueia os jobs seguintes se encontrar uma falha. Os jobs de tecnologia param no primeiro step que falhar. PRs e pushes para `main` executam a suíte completa. A release roda somente em push elegível para `main`, após aprovação de todos os jobs. `[skip-cd]` mantém o CI e pula a publicação. O [template de PR](../.github/pull_request_template.md) orienta o registro dos resultados.
+No GitHub Actions, Commitlint valida as mensagens em ordem e bloqueia os jobs seguintes se encontrar uma falha. Os jobs de tecnologia param no primeiro step que falhar. PRs e pushes para `main` executam a suíte completa. A release roda em pushes elegíveis para `main` e nos disparos após merges automáticos do Dependabot, após aprovação de todos os jobs. `[skip-cd]` mantém o CI e pula a publicação. O [template de PR](../.github/pull_request_template.md) orienta o registro dos resultados.
 
 A cobertura Python inclui linhas e desvios. O build gera o wheel em `dist/`. O caminho legado `scripts/quality_gate.py` delega a `scripts/operations/clean_workspace.py`.
 
@@ -26,7 +26,9 @@ O step `Testes | Scripts` bloqueia a esteira se a cobertura global de linhas ou 
 
 As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
 
-O workflow [Auto-merge de patches do Dependabot](../.github/workflows/dependabot-auto-merge.yml) programa o merge por rebase de PRs do próprio repositório quando todas as dependências do PR recebem atualizações patch. O GitHub exige que a branch esteja atualizada com `main` e que os checks obrigatórios passem. O workflow usa o `GITHUB_TOKEN`. O GitHub suprime novos workflows de push originados por esse token, inclusive quando o merge acontece durante a execução.
+O workflow [Auto-merge de patches do Dependabot](../.github/workflows/dependabot-auto-merge.yml) integra por rebase PRs do próprio repositório quando todas as atualizações são patch. Ele aguarda os checks obrigatórios e solicita o merge do SHA validado, sob o ruleset que exige a branch atualizada com `main`. Se a revisão mudar, o evento de atualização inicia uma nova avaliação.
+
+Após a confirmação do merge, o workflow envia o evento `dependabot-patch-merged` por `repository_dispatch`. Esse evento inicia o CI/CD da `main`, incluindo proveniência e release, mesmo quando o GitHub suprime o evento de push do `GITHUB_TOKEN`. O pipeline confirma que a revisão da `main` usada pela execução contém o commit do merge. Se o disparo falhar, reexecute os jobs com falha para repetir o envio.
 
 Ruff verifica estilo e formato e Vulture verifica código não usado dentro do escopo Python do projeto. Interrogate exige 100% de docstrings nos símbolos públicos da aplicação e das automações. Testes, nomes privados, métodos especiais e funções locais aninhadas ficam fora do escopo de documentação.
 
