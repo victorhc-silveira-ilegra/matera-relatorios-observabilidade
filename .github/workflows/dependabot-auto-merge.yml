@@ -1,0 +1,51 @@
+name: Auto-merge de patches do Dependabot
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  metadata:
+    name: Classificar atualização
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      patch-only: ${{ steps.classify.outputs.patch-only }}
+    steps:
+      - name: Ler metadados do Dependabot
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Confirmar que todas as atualizações são patch
+        id: classify
+        env:
+          UPDATED_DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          patch_only=$(jq -s -r 'any(.[]; type == "array" and length > 0 and all(.[]; .updateType == "version-update:semver-patch"))' <<< "$UPDATED_DEPENDENCIES")
+          printf 'patch-only=%s\n' "$patch_only" >> "$GITHUB_OUTPUT"
+
+  auto-merge:
+    name: Habilitar auto-merge
+    needs: metadata
+    if: needs.metadata.outputs.patch-only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Programar merge após as verificações da main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge --auto --rebase --match-head-commit "$PR_HEAD_SHA" "$PR_URL"

@@ -26,6 +26,8 @@ O step `Testes | Scripts` bloqueia a esteira se a cobertura global de linhas ou 
 
 As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
 
+O workflow [Auto-merge de patches do Dependabot](../.github/workflows/dependabot-auto-merge.yml) programa o merge por rebase de PRs do próprio repositório quando todas as dependências do PR recebem atualizações patch. O GitHub exige que a branch esteja atualizada com `main` e que os checks obrigatórios passem. O workflow usa o `GITHUB_TOKEN`. O GitHub suprime novos workflows de push originados por esse token, inclusive quando o merge acontece durante a execução.
+
 Ruff verifica estilo e formato e Vulture verifica código não usado dentro do escopo Python do projeto. Interrogate exige 100% de docstrings nos símbolos públicos da aplicação e das automações. Testes, nomes privados, métodos especiais e funções locais aninhadas ficam fora do escopo de documentação.
 
 Os builds arquivam seus artefatos e inventários de dependências. Em pushes para `main`, o job de proveniência atesta os artefatos e os SBOMs antes da release.
