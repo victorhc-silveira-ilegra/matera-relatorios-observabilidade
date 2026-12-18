@@ -5,29 +5,51 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  repository_dispatch:
+    types: [dependabot-patch-merged]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.client_payload.merge_sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 env:
-  QUALITY_GIT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  QUALITY_GIT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.event.client_payload.base_sha }}
 
 jobs:
   commitlint:
     name: CI - Commitlint
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      release-enabled: ${{ steps.release-policy.outputs.enabled }}
     steps:
       - name: Obter código-fonte
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Validar referência do merge do Dependabot
+        if: github.event_name == 'repository_dispatch'
+        shell: bash
+        env:
+          MERGE_SHA: ${{ github.event.client_payload.merge_sha }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$MERGE_SHA" =~ ^[0-9a-f]{40}$ && "$QUALITY_GIT_BASE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$QUALITY_GIT_BASE" "$MERGE_SHA"
+          git merge-base --is-ancestor "$MERGE_SHA" HEAD
+      - name: Registrar política de publicação
+        id: release-policy
+        shell: bash
+        run: |
+          message=$(git log -1 --format=%B)
+          if [[ "$message" != *"[skip-cd]"* ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Validar mensagens | Commitlint
         uses: ./.github/actions/ci/validate-commitlint
       - name: Instalar gitleaks
@@ -207,7 +229,7 @@ jobs:
   provenance:
     name: CI - Proveniência
     needs: [commitlint, python, scripts, github, sast-python]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'repository_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -233,11 +255,11 @@ jobs:
 
   release:
     name: CI - Release
-    needs: provenance
+    needs: [commitlint, provenance]
     if: >-
-      github.event_name == 'push' &&
+      (github.event_name == 'push' || github.event_name == 'repository_dispatch') &&
       github.ref == 'refs/heads/main' &&
-      !contains(github.event.head_commit.message, '[skip-cd]')
+      needs.commitlint.outputs.release-enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
