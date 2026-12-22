@@ -69,6 +69,23 @@ def test_prd_warn_threshold(warn_count: int, expected_level: HealthLevel) -> Non
     assert evaluate_prd_status(data).level is expected_level
 
 
+@pytest.mark.parametrize(
+    ("error_count", "expected_level"),
+    [
+        (827, HealthLevel.STABLE),
+        (999, HealthLevel.STABLE),
+        (1000, HealthLevel.WARNING),
+        (1999, HealthLevel.WARNING),
+        (2000, HealthLevel.CRITICAL),
+    ],
+)
+def test_prd_error_threshold(error_count: int, expected_level: HealthLevel) -> None:
+    data = _healthy_report()
+    data.prd.logs = LogDistribution(total=10000, counts={"INFO": 10000 - error_count, "ERROR": error_count})
+
+    assert evaluate_prd_status(data).level is expected_level
+
+
 def test_prd_warning_branches() -> None:
     d0 = _healthy_report()
     d0.prd.lags = [KafkaLag("topic-a", "grp-a", 19699.0)]
@@ -90,10 +107,6 @@ def test_prd_warning_branches() -> None:
     d4_single = _healthy_report()
     d4_single.prd.restarts = [PodRestart("dtw-transaction-transaction-schedule-job-29956020-m79xc", 1.0)]
     assert evaluate_prd_status(d4_single).level is HealthLevel.STABLE
-
-    d5 = _healthy_report()
-    d5.prd.logs = LogDistribution(total=100, counts={"INFO": 95, "ERROR": 5})
-    assert evaluate_prd_status(d5).level is HealthLevel.WARNING
 
     d6 = _healthy_report()
     d6.prd.api_hits_by_window = [WindowCount("08:30–10:30", 10)]
