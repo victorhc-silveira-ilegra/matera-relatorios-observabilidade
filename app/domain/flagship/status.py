@@ -16,9 +16,7 @@ POLLING_PROCESSED_WARNING_THRESHOLD = 8_500_000
 POLLING_PROCESSED_CRITICAL_THRESHOLD = 10_500_000
 RDS_CPU_CRITICAL_PCT = 90.0
 RDS_SUSTAINED_POINTS = 3
-PRD_ERROR_WARNING_PCT = 10.0
-PRD_ERROR_CRITICAL_PCT = 20.0
-PRD_WARN_WARNING_PCT = 50.0
+PRD_LOG_ALERT_PCT = 50.0
 API_HITS_WARNING_THRESHOLD = 10
 SAGA_WARNING_THRESHOLD = 2000
 SAGA_CRITICAL_THRESHOLD = 10000
@@ -85,12 +83,10 @@ def evaluate_prd_status(data: FlagshipReportData) -> EnvironmentStatus:
     err_pct = prd.logs.pct("ERROR")
     warn_pct = prd.logs.pct("WARN")
 
-    if err_pct >= PRD_ERROR_CRITICAL_PCT:
+    if err_pct > PRD_LOG_ALERT_PCT:
         critical_reasons.append(f"ERROR predominante ({err_pct:.2f}%)")
-    elif err_pct >= PRD_ERROR_WARNING_PCT:
-        warning_reasons.append(f"ERROR elevado ({err_pct:.2f}%)")
 
-    if warn_pct >= PRD_WARN_WARNING_PCT:
+    if warn_pct > PRD_LOG_ALERT_PCT:
         warning_reasons.append(f"WARN elevado ({warn_pct:.2f}%)")
 
     if prd.api_hits_by_window and prd.api_hits_by_window[-1].count >= API_HITS_WARNING_THRESHOLD:

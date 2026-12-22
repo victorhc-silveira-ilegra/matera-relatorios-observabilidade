@@ -60,7 +60,7 @@ def test_prd_producer_errors_alone_keep_environment_stable() -> None:
 
 @pytest.mark.parametrize(
     ("warn_count", "expected_level"),
-    [(428, HealthLevel.STABLE), (4999, HealthLevel.STABLE), (5000, HealthLevel.WARNING)],
+    [(409, HealthLevel.STABLE), (4999, HealthLevel.STABLE), (5000, HealthLevel.STABLE), (5001, HealthLevel.WARNING)],
 )
 def test_prd_warn_threshold(warn_count: int, expected_level: HealthLevel) -> None:
     data = _healthy_report()
@@ -73,10 +73,10 @@ def test_prd_warn_threshold(warn_count: int, expected_level: HealthLevel) -> Non
     ("error_count", "expected_level"),
     [
         (827, HealthLevel.STABLE),
-        (999, HealthLevel.STABLE),
-        (1000, HealthLevel.WARNING),
-        (1999, HealthLevel.WARNING),
-        (2000, HealthLevel.CRITICAL),
+        (2084, HealthLevel.STABLE),
+        (4999, HealthLevel.STABLE),
+        (5000, HealthLevel.STABLE),
+        (5001, HealthLevel.CRITICAL),
     ],
 )
 def test_prd_error_threshold(error_count: int, expected_level: HealthLevel) -> None:
@@ -137,17 +137,12 @@ def test_prd_critical_branches() -> None:
     assert evaluate_prd_status(d4).level is HealthLevel.CRITICAL
 
     d5 = _healthy_report()
-    d5.prd.logs = LogDistribution(total=100, counts={"INFO": 40, "ERROR": 60})
     d5.prd.polling_total = 80
     assert evaluate_prd_status(d5).level is HealthLevel.CRITICAL
 
     d6 = _healthy_report()
     d6.prd.saga_total = 10000
     assert evaluate_prd_status(d6).level is HealthLevel.CRITICAL
-
-    d7 = _healthy_report()
-    d7.prd.logs = LogDistribution(total=100, counts={"INFO": 75, "ERROR": 25})
-    assert evaluate_prd_status(d7).level is HealthLevel.CRITICAL
 
     d8 = _healthy_report()
     d8.prd.polling_processed = 11000000

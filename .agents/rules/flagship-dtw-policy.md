@@ -59,13 +59,13 @@ Janelas cumulativas de erros (`routing_errors`) e chamadas de API (`api_hits`) e
 
 ### Producao (PRD)
 - **🔴 Instavel**:
-  - `ERROR >= 20%` nos logs de producao.
+  - `ERROR > 50%` nos logs de producao.
   - Crash loop em pods (`restarts >= 3.0`).
   - SAGA com integracoes estagnadas criticas (`acima de 5 min >= 100`) ou fila acumulada critica (`total >= 10000`).
   - Tabela Polling com volume critico (`PROCESSED >= 10.500.000` ou `total pendente >= 80`).
   - RDS CPU com pico sustentado (`>= 3` pontos `>= 90%` na janela ou consumo atual `>= 90%`).
 - **🟡 Atencao**:
-  - `10% <= ERROR < 20%` ou `WARN >= 50%`.
+  - `WARN > 50%` nos logs de producao.
   - API hits de erro na janela atual (`api_hits >= 10`).
   - Restarts pontuais (`2.0 <= restarts < 3.0`).
   - SAGA com integracoes acima de 5 min (`1 <= acima_5m < 100`) ou fila acumulada em atencao (`2000 <= total < 10000`).
