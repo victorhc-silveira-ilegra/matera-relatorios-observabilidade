@@ -6,7 +6,7 @@ Este documento define os padroes de desenvolvimento, analise estatica e formatac
 
 ## 1. Versao e Interpretador
 
-- Python 3.11+ (homologado em Python 3.13).
+- Python 3.13 (versão homologada).
 - O projeto adota padroes modernos de linguagem:
   - `from __future__ import annotations` em todos os modulos.
   - `StrEnum` nativo do modulo `enum`.

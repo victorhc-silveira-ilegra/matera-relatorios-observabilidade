@@ -19,6 +19,7 @@ Mapeamento canonico dos diretorios e arquivos do projeto de Relatorios de Observ
 ├── .env.example                              # Modelo de variaveis de ambiente obrigatorias
 │
 ├── .github/                                  # Workflows e Composite Actions de CI/CD
+│   ├── workflows/WORKFLOWS.md              # DAG canônico
 │   ├── workflows.md                          # Documentacao tecnica de workflows e automacoes
 │   ├── workflows/
 │       └── ci.yml                            # Pipeline principal de CI/CD (Push, PR, Dispatch)

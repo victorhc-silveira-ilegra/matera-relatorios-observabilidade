@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import TypeVar
 
 import httpx
 
 from app.infrastructure.logging import METRICS_FETCH_FAILED, log_event
-
-T = TypeVar("T")
 
 
 def describe_error(exc: Exception) -> str:
@@ -33,7 +30,7 @@ def describe_error(exc: Exception) -> str:
     return str(exc) or type(exc).__name__
 
 
-def safe_collect(
+def safe_collect[T](
     scope: str,
     client_name: str,
     fn: Callable[[], T],
