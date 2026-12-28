@@ -26,7 +26,7 @@ O step `Testes | Scripts` bloqueia a esteira se a cobertura global de linhas ou 
 
 As regras de `main` exigem diretamente os checks de Commitlint, SAST e qualidade das áreas do repositório. No push para `main`, a proveniência depende desses jobs, e a release depende da proveniência. A release publica uma tag no commit aprovado e registra o histórico nas notas do GitHub Releases.
 
-O workflow [Auto-merge de patches do Dependabot](../.github/workflows/dependabot-auto-merge.yml) integra por rebase PRs do próprio repositório quando todas as atualizações são patch. Ele aguarda os checks obrigatórios e solicita o merge do SHA validado, sob o ruleset que exige a branch atualizada com `main`. Se a revisão mudar, o evento de atualização inicia uma nova avaliação.
+O workflow [Auto-merge de patches do Dependabot](../.github/workflows/dependabot-auto-merge.yml) integra por squash PRs do próprio repositório quando todas as atualizações são patch. Ele aguarda os checks obrigatórios e solicita o merge do SHA validado, sob o ruleset que exige a branch atualizada com `main`. Se a revisão mudar, o evento de atualização inicia uma nova avaliação.
 
 Após a confirmação do merge, o workflow envia o evento `dependabot-patch-merged` por `repository_dispatch`. Esse evento inicia o CI/CD da `main`, incluindo proveniência e release, mesmo quando o GitHub suprime o evento de push do `GITHUB_TOKEN`. O pipeline confirma que a revisão da `main` usada pela execução contém o commit do merge. Se o disparo falhar, reexecute os jobs com falha para repetir o envio.
 
@@ -89,6 +89,9 @@ make report-all                           # Executa toda a cadeia diaria de Flag
 - Ruff verifica estilo e formato antes da análise de tipos e da higiene do Python. Mypy usa modo estrito, inclusive para as automações. Vulture e Interrogate verificam código morto e docstrings. Radon bloqueia complexidade acima do grau C em símbolos novos e aumentos nas poucas exceções versionadas.
 - Gitleaks confere a área preparada para commit e os commits do CI. Bandit roda no gate local e no CI. CodeQL usa a suíte `security-extended`, publica o SARIF no workflow e bloqueia erros ou severidades de segurança a partir de 7.
 - Pip-audit bloqueia CVEs instaladas. O inventário versionado rejeita licenças de runtime novas ou desconhecidas.
-- O Dependabot abre PRs semanais individuais de versões minor e patch para GitHub Actions e Python. Migrações de versão fora dessas faixas passam por PR manual. A política de versões programadas preserva as atualizações de segurança, e todo PR passa pelos mesmos gates.
+- O Dependabot agrupa atualizações minor e patch por ecossistema às segundas-feiras, 09h (São Paulo), com limite de cinco PRs por ecossistema e majors reservados para revisão manual. Restrições homologadas de minor permanecem quando aplicáveis.
 - Os testes exigem 100% de cobertura nas linhas executáveis alteradas, além dos limiares globais existentes. O gate de mutação exige que os testes eliminem 100% dos mutantes no módulo crítico configurado.
 - Mutmut testa o contrato das janelas do relatório. O artefato é o wheel validado por smoke com SBOM.
+
+
+DAG canônico: [WORKFLOWS.md](../.github/workflows/WORKFLOWS.md).

@@ -5,7 +5,11 @@ on:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
 
-permissions: {}
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
   metadata:
@@ -14,7 +18,7 @@ jobs:
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !github.event.pull_request.draft
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -37,13 +41,16 @@ jobs:
     name: Integrar patch aprovado
     needs: metadata
     if: needs.metadata.outputs.patch-only == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     concurrency:
       group: dependabot-merge-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: read
+      checks: read
+      statuses: read
     outputs:
       merge-sha: ${{ steps.merge.outputs.merge-sha }}
     steps:
@@ -82,7 +89,7 @@ jobs:
                 if checks=$(gh pr checks "$PR_URL" --required --json bucket \
                   --jq 'length > 0 and all(.[]; .bucket == "pass")') && [[ "$checks" == true ]]; then
                   merge_sha=$(gh api --method PUT "$endpoint/merge" \
-                    -f sha="$PR_HEAD_SHA" -f merge_method=rebase \
+                    -f sha="$PR_HEAD_SHA" -f merge_method=squash -f commit_title="chore(deps): atualiza dependências do Dependabot" -f commit_message="Atualização automática de patches com revisão e checks verificados." \
                     --jq 'select(.merged == true) | .sha')
                   test -n "$merge_sha"
                   printf 'merge-sha=%s\n' "$merge_sha" >> "$GITHUB_OUTPUT"
@@ -103,7 +110,7 @@ jobs:
     name: Disparar CI/CD da main
     needs: auto-merge
     if: needs.auto-merge.outputs.merge-sha != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
@@ -112,9 +119,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MERGE_SHA: ${{ needs.auto-merge.outputs.merge-sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
-          jq -n --arg merge "$MERGE_SHA" --arg base "$BASE_SHA" \
+          base=$(gh api "repos/$GITHUB_REPOSITORY/commits/$MERGE_SHA" --jq '.parents[0].sha')
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]]
+          jq -n --arg merge "$MERGE_SHA" --arg base "$base" \
             '{event_type: "dependabot-patch-merged", client_payload: {merge_sha: $merge, base_sha: $base}}' |
             gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input -

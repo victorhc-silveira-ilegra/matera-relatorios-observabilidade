@@ -10,6 +10,10 @@ inputs:
     required: true
   github:
     required: true
+  sast-python:
+    required: true
+  provenance:
+    required: true
   release:
     required: true
   release_tag:
@@ -24,6 +28,16 @@ runs:
   steps:
     - name: Publicar resumo
       shell: bash
+      env:
+        COMMITLINT: ${{ inputs.commitlint }}
+        PYTHON: ${{ inputs.python }}
+        SCRIPTS: ${{ inputs.scripts }}
+        GITHUB: ${{ inputs.github }}
+        SAST_PYTHON: ${{ inputs.sast-python }}
+        PROVENANCE: ${{ inputs.provenance }}
+        RELEASE: ${{ inputs.release }}
+        RELEASE_PUBLISHED: ${{ inputs.release_published }}
+        RELEASE_TAG: ${{ inputs.release_tag }}
       run: |
         resultado_pt_br() {
           case "$1" in
@@ -40,14 +54,16 @@ runs:
           echo ""
           echo "| Etapa | Resultado |"
           echo "|-------|--------|"
-          printf '| Commitlint | %s |\n' "$(resultado_pt_br '${{ inputs.commitlint }}')"
-          printf '| Python | %s |\n' "$(resultado_pt_br '${{ inputs.python }}')"
-          printf '| Scripts | %s |\n' "$(resultado_pt_br '${{ inputs.scripts }}')"
-          printf '| GitHub | %s |\n' "$(resultado_pt_br '${{ inputs.github }}')"
-          printf '| Publicação | %s |\n' "$(resultado_pt_br '${{ inputs.release }}')"
+          printf '| Commitlint | %s |\n' "$(resultado_pt_br "$COMMITLINT")"
+          printf '| Python | %s |\n' "$(resultado_pt_br "$PYTHON")"
+          printf '| Scripts | %s |\n' "$(resultado_pt_br "$SCRIPTS")"
+          printf '| GitHub | %s |\n' "$(resultado_pt_br "$GITHUB")"
+          printf '| SAST Python | %s |\n' "$(resultado_pt_br "$SAST_PYTHON")"
+          printf '| Proveniência | %s |\n' "$(resultado_pt_br "$PROVENANCE")"
+          printf '| Publicação | %s |\n' "$(resultado_pt_br "$RELEASE")"
           echo ""
-          if [ "${{ inputs.release_published }}" = "true" ]; then
-            echo "Tag publicada: \`${{ inputs.release_tag }}\`"
+          if [ "$RELEASE_PUBLISHED" = "true" ]; then
+            echo "Tag publicada: \`$RELEASE_TAG\`"
           else
             echo "Nenhuma tag foi publicada nesta execução."
           fi
